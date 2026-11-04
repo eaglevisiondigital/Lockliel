@@ -6,18 +6,18 @@ import {createHash} from 'node:crypto';
 import {parseReachPage,reachPageQuery,finishReachPage} from '../../../netlify/lib/my-five-pagination.mjs';
 import {aggregateSelect,aggregateMutation,databaseLocaleQuery} from './sql-shape.mjs';
 const literal=v=>`'${String(v).replaceAll("'","''")}'`;
-export async function runExpansion({sql,args,env,repo}) {
+export async function runExpansion({sql,args,env,repo,candidate=null,evidenceDirectory='docs/myfive-sql'}) {
  const evidence={checks:[],performance:[],observations:{},preservation:{},failures:[],completed:false};
  let phase='fixture orchestration';
- const saveEvidence=()=>writeFileSync(join(repo,'docs/myfive-sql/evidence.json'),JSON.stringify(evidence,null,2)+'\n');
+ const saveEvidence=()=>writeFileSync(join(repo,evidenceDirectory,'evidence.json'),JSON.stringify(evidence,null,2)+'\n');
  const check=(name,fn)=>{phase=name;try{fn();evidence.checks.push(name);console.log('PASS '+name);}catch(error){evidence.failure={check:name,message:error.message};throw error;}finally{saveEvidence();phase='fixture orchestration';}};
  // Read-only forensic observations may fail independently; retain all failures and never mark a complete pass.
  const observe=(name,fn)=>{phase=name;try{evidence.observations[name]=fn();}catch(error){evidence.failures.push({phase:name,message:error.message});}finally{saveEvidence();phase='fixture orchestration';}};
  try{
- const digest=()=>Object.fromEntries(readdirSync(join(repo,'supabase/migrations')).filter(f=>f.endsWith('.sql')).map(f=>[f,createHash('sha256').update(readFileSync(join(repo,'supabase/migrations',f))).digest('hex')]));
+ const digest=()=>Object.fromEntries(readdirSync(join(repo,'supabase/migrations')).filter(f=>f.endsWith('.sql')&&f!==candidate).map(f=>[f,createHash('sha256').update(readFileSync(join(repo,'supabase/migrations',f))).digest('hex')]));
  const hashes=digest();assert.equal(Object.keys(hashes).length,280);
  const original=sql("select pg_get_functiondef('app_private.enforce_reach_contact_limit()'::regprocedure);");
- const proposal=readFileSync(join(repo,'docs/myfive-backend/proposed-cap-correction.sql'),'utf8');
+ const proposal=readFileSync(candidate?join(repo,'supabase/migrations',candidate):join(repo,'docs/myfive-backend/proposed-cap-correction.sql'),'utf8');
  const catalog=`select json_build_object('policies',(select json_agg(row_to_json(p) order by policyname) from pg_policies p where schemaname='public' and tablename='reach_contacts'),'columns',(select json_agg(row_to_json(c) order by grantee,privilege_type,column_name) from information_schema.column_privileges c where table_schema='public' and table_name='reach_contacts'),'triggers',(select json_agg(pg_get_triggerdef(oid) order by tgname) from pg_trigger where tgrelid='public.reach_contacts'::regclass),'function',(select json_build_object('owner',proowner,'acl',proacl,'definer',prosecdef,'config',proconfig) from pg_proc where oid='app_private.enforce_reach_contact_limit()'::regprocedure),'indexes',(select json_agg(indexdef order by indexname) from pg_indexes where schemaname='public' and tablename='reach_contacts'),'roles',(select json_agg(row_to_json(r) order by rolname) from (select rolname,rolsuper,rolbypassrls from pg_roles where rolname in ('anon','authenticated','service_role')) r));`;
  check('original sixth active insertion rejected for exact cap reason',()=>sql(`begin;do $test$ declare u uuid:=gen_random_uuid(); denied boolean:=false; begin insert into auth.users(id,email)values(u,u||'@example.invalid');insert into public.reach_contacts(owner_id,display_name)select u,'Baseline '||i from generate_series(1,5)i;begin insert into public.reach_contacts(owner_id,display_name)values(u,'Sixth');exception when others then if sqlerrm<>'My Five can contain no more than five active people.' then raise;end if;denied:=true;end;assert denied;end;$test$;rollback;`));
  const baseline=sql(catalog);evidence.observations.catalogBefore=JSON.parse(baseline);evidence.observations.cluster=JSON.parse(sql("select json_build_object('version',version(),'data',current_setting('data_directory'),'socket',current_setting('unix_socket_directories'),'tcp',current_setting('listen_addresses'),'serverAddress',inet_server_addr());"));sql(`begin;${proposal}rollback;`);check('proposal transaction rollback preserves function/catalog',()=>{assert.equal(sql(catalog),baseline);assert.equal(sql("select pg_get_functiondef('app_private.enforce_reach_contact_limit()'::regprocedure);"),original);});
@@ -123,8 +123,8 @@ export async function runExpansion({sql,args,env,repo}) {
  sql(original);check('rollback function replacement preserves expanded data and catalog',()=>{assert.equal(sql(auth(A,'select count(*) from public.reach_contacts')).trim(),finalCount);assert.equal(sql(catalog),baseline);assert.equal(sql("select pg_get_functiondef('app_private.enforce_reach_contact_limit()'::regprocedure);"),original);});
  check('restored original cap prospectively rejects additional active contact',()=>assert.throws(()=>sql(auth(A,`insert into public.reach_contacts(owner_id,display_name)values('${A}','Must fail under old cap')`)),/no more than five active/));
  phase='final migration byte preservation';
- assert.deepEqual(digest(),hashes);evidence.preservation={migrationCount:280,hashesUnchanged:true,sqlProposalUnnumbered:true,fixtureOnly:true};
- writeFileSync(join(repo,'docs/myfive-sql/evidence.json'),JSON.stringify(evidence,null,2)+'\n');
+ assert.deepEqual(digest(),hashes);evidence.preservation={migrationCount:280,hashesUnchanged:true,sqlProposalUnnumbered:!candidate,candidate:candidate??null,candidateSHA256:candidate?createHash('sha256').update(proposal).digest('hex'):null,fixtureOnly:true};
+ writeFileSync(join(repo,evidenceDirectory,'evidence.json'),JSON.stringify(evidence,null,2)+'\n');
  if(evidence.failures.length)throw Error('Independent local evidence observations failed; see preserved phases');
  evidence.completed=true;
  console.log(`My Five expansion: ${evidence.checks.length} explicit checks passed; observations recorded without treating limitations as success.`);
