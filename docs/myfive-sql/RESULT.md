@@ -34,3 +34,7 @@ Inherited scope distinctions remain: bare owner-claim RLS does not necessarily e
 No provider access, credentials, production/database connection, hosted Auth, accounts, Netlify activity, pushes, merges, deployment, canonical migration or production change occurred. The 280 migration files and existing operator were not edited. Only the owned disposable database received synthetic SQL; its root was removed. The original application candidate and consumed diagnostic/unused deployment allowances are unchanged.
 
 **DISPOSABLE SQL VALIDATION INCOMPLETE — ADDITIONAL EXECUTION REQUIRES AUTHORIZATION**
+
+## Prepared compatibility integration (offline only)
+
+The next-run package explicitly incorporates only `netlify/lib/my-five-pagination.mjs` and `tests/my-five-sql-compatibility.test.mjs` from reviewed compatibility commit `f49581c`, copied byte-for-byte without merge or cherry-pick. This preserves PostgreSQL character-length semantics for supplementary Unicode. The prepared SQL fixture now requires the 120-character emoji boundary to pass the corrected helper rather than merely recording an observation. Original executed source remains `b9eca8a`; original corrected preparation remains `bfd5de3`. No fixture was created or SQL executed for this integration. Collation-dependent search remains an observation requiring actual future PostgreSQL evidence.

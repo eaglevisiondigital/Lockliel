@@ -26,6 +26,8 @@ export function reachPageQuery(page){
  if(page.cursor)params.set('or',`(created_at.lt.${page.cursor.createdAt},and(created_at.eq.${page.cursor.createdAt},id.lt.${page.cursor.id}))`);
  return params.toString();
 }
+// PostgreSQL char_length counts Unicode code points, not UTF-16 code units.
+const withinCharacters=(value,max)=>{let count=0;for(const character of value){void character;if(++count>max)return false;}return true;};
 const fields=['id','display_name','relationship_context','status','linked_profile_id','last_shared_at','last_follow_up_at','next_follow_up_at','private_notes','created_at','updated_at'];
 const timeKey=value=>BigInt(Math.floor(Date.parse(value)/1000))*1000000n+BigInt((value.match(/\.(\d+)/)?.[1]||'').padEnd(6,'0'));
 const before=(a,b)=>timeKey(a.created_at)<timeKey(b.created_at)||(timeKey(a.created_at)===timeKey(b.created_at)&&a.id.toLowerCase()<b.id.toLowerCase());
@@ -33,9 +35,9 @@ export function finishReachPage(rows,page){
  if(!Array.isArray(rows)||rows.length>page.pageSize+1)throw Error('Invalid My Five page response');
  const seen=new Set();let previous=page.cursor?{created_at:page.cursor.createdAt,id:page.cursor.id}:null;
  for(const row of rows){
-  if(!row||Object.keys(row).some(key=>key!=='owner_id'&&!fields.includes(key))||row.owner_id!==page.owner||!uuid.test(row.id)||!validTime(row.created_at)||seen.has(row.id)||!statuses.slice(2).includes(row.status)||typeof row.display_name!=='string'||row.display_name.length>120||!row.display_name.trim())throw Error('Invalid My Five page response');
+  if(!row||Object.keys(row).some(key=>key!=='owner_id'&&!fields.includes(key))||row.owner_id!==page.owner||!uuid.test(row.id)||!validTime(row.created_at)||seen.has(row.id)||!statuses.slice(2).includes(row.status)||typeof row.display_name!=='string'||!withinCharacters(row.display_name,120)||!row.display_name.trim())throw Error('Invalid My Five page response');
   for(const field of ['last_shared_at','last_follow_up_at','next_follow_up_at','updated_at'])if(row[field]!=null&&!validTime(row[field]))throw Error('Invalid My Five page response');
-  for(const [field,max] of [['relationship_context',500],['private_notes',3000]])if(row[field]!=null&&(typeof row[field]!=='string'||row[field].length>max))throw Error('Invalid My Five page response');
+  for(const [field,max] of [['relationship_context',500],['private_notes',3000]])if(row[field]!=null&&(typeof row[field]!=='string'||!withinCharacters(row[field],max)))throw Error('Invalid My Five page response');
   if(row.linked_profile_id!=null&&!uuid.test(row.linked_profile_id))throw Error('Invalid My Five page response');
   if(previous&&!before(row,previous))throw Error('Invalid My Five page ordering');
   if(page.status==='active'&&!['praying','invited','connected','growing'].includes(row.status)||!['all','active'].includes(page.status)&&row.status!==page.status)throw Error('Invalid My Five page response');
