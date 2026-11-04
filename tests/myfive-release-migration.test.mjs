@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-const candidate='20261104141125_lockliel_expand_my_five_relationship_capacity.sql';
+const candidate='20261104142104_lockliel_expand_my_five_relationship_capacity.sql';
 test('canonical SQL body is exact validated proposal, old 280 byte-identical',()=>{
  const read=p=>readFileSync(p,'utf8');
  const body=s=>s.slice(s.indexOf('create or replace'));

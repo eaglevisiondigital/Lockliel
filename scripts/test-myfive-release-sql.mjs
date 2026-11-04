@@ -13,7 +13,7 @@ import {verifyCourseACLMatrix} from '../tests/support/course-acl-matrix.mjs';
 const review275 = process.argv.length === 3 && ['--review-275','--review-279'].includes(process.argv[2]);
 const review279 = review275 && process.argv[2] === '--review-279';
 if (process.argv.length !== 2 && !review275) throw new Error('SQL tests accept only fixed --review-275/--review-279 profiles, never connection arguments.');
-const candidate='20261104141125_lockliel_expand_my_five_relationship_capacity.sql';
+const candidate='20261104142104_lockliel_expand_my_five_relationship_capacity.sql';
 const repo = fileURLToPath(new URL('../', import.meta.url));
 // Do not inherit PGHOST, PGSERVICE, PGOPTIONS, DATABASE_URL, secrets or shell startup files.
 const env = { PATH: process.env.PATH, LANG: 'C', LC_ALL: 'C' };
