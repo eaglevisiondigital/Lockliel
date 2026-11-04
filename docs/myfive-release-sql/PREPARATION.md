@@ -9,3 +9,5 @@ One new private socket-only PG17 cluster, two disposable databases. First exact2
 Independent source review required before normal execution approval. Eight offline harness checks plus two candidate/history checks passed. SQL runtime outcome pending.
 
 Current public changelog and CLI migration-new documentation reviewed by coordinator; pinned installed v2.81.3 used rather than new v3 defaults. No blanket current-provider compatibility claim. Retained revoked bare-JWT RLS gap, hosted locale/PostgREST, safeguarding decisions and release gates remain unresolved.
+
+Post-run correction: cached2.81.3 was not the approved2.118.0 runner. See RESULT.md tooling provenance blocker; successful local SQL does not close this prerequisite.
