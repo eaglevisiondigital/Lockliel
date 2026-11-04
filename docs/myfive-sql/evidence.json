@@ -1,0 +1,2747 @@
+{
+  "checks": [
+    "original sixth active insertion rejected for exact cap reason",
+    "proposal transaction rollback preserves function/catalog",
+    "proposal preserves policies/ACLs/triggers/indexes/role attributes",
+    "5 active contacts accepted under actual authenticated role",
+    "5 actual SQL cursor traversal exactly once",
+    "25 active contacts accepted under actual authenticated role",
+    "25 actual SQL cursor traversal exactly once",
+    "100 active contacts accepted under actual authenticated role",
+    "100 actual SQL cursor traversal exactly once",
+    "1000 active contacts accepted under actual authenticated role",
+    "1000 actual SQL cursor traversal exactly once",
+    "cross-owner SELECT hidden",
+    "cross-owner UPDATE and DELETE affect zero",
+    "cross-owner INSERT denied",
+    "owner and linked identity rewrites denied",
+    "anonymous SELECT denied",
+    "retained My Five private notes/consent/resource/inviter regression",
+    "retained original inviter and recipient continuation",
+    "reactivation beyond five succeeds",
+    "actual SQL literal search and status subset",
+    "SQL equal-timestamp UUID ordering and offset-equivalent cursor",
+    "updated_at edit and deletion do not repeat prior cursor rows",
+    "database supplementary Unicode boundary accepted by pinned compatibility helper",
+    "stale status/version compare-and-set affects zero",
+    "simultaneous same-row CAS has one winner and one stale loser",
+    "duplicate-name add has no fabricated idempotency guarantee",
+    "four simultaneous same-owner inserts retain all committed rows",
+    "concurrent removal preserves other rows",
+    "duplicate owner-linked profile rejected by existing unique index",
+    "retained authorization/mentor/staff boundaries",
+    "post-correction course_engine_standard.sql",
+    "post-correction course_persistence_regression.sql",
+    "post-correction course_private_notes_privileges.sql",
+    "concurrent qualifying count matches actual rows",
+    "current-session predicate accepts active local fixture",
+    "current-session predicate rejects revoked fixture"
+  ],
+  "performance": [
+    {
+      "rows": 5,
+      "insertMs": 27.28,
+      "pages": 1
+    },
+    {
+      "rows": 25,
+      "insertMs": 21.66,
+      "pages": 1
+    },
+    {
+      "rows": 100,
+      "insertMs": 22.24,
+      "pages": 4
+    },
+    {
+      "rows": 1000,
+      "insertMs": 71.83,
+      "pages": 40
+    }
+  ],
+  "observations": {
+    "catalogBefore": {
+      "policies": [
+        {
+          "schemaname": "public",
+          "tablename": "reach_contacts",
+          "policyname": "reach_contacts_owner_delete",
+          "permissive": "PERMISSIVE",
+          "roles": [
+            "authenticated"
+          ],
+          "cmd": "DELETE",
+          "qual": "(owner_id = ( SELECT auth.uid() AS uid))",
+          "with_check": null
+        },
+        {
+          "schemaname": "public",
+          "tablename": "reach_contacts",
+          "policyname": "reach_contacts_owner_insert",
+          "permissive": "PERMISSIVE",
+          "roles": [
+            "authenticated"
+          ],
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "(owner_id = ( SELECT auth.uid() AS uid))"
+        },
+        {
+          "schemaname": "public",
+          "tablename": "reach_contacts",
+          "policyname": "reach_contacts_owner_select",
+          "permissive": "PERMISSIVE",
+          "roles": [
+            "authenticated"
+          ],
+          "cmd": "SELECT",
+          "qual": "(owner_id = ( SELECT auth.uid() AS uid))",
+          "with_check": null
+        },
+        {
+          "schemaname": "public",
+          "tablename": "reach_contacts",
+          "policyname": "reach_contacts_owner_update",
+          "permissive": "PERMISSIVE",
+          "roles": [
+            "authenticated"
+          ],
+          "cmd": "UPDATE",
+          "qual": "(owner_id = ( SELECT auth.uid() AS uid))",
+          "with_check": "(owner_id = ( SELECT auth.uid() AS uid))"
+        }
+      ],
+      "columns": [
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        }
+      ],
+      "triggers": [
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_a_18020\" AFTER DELETE ON public.reach_contacts FROM referral_links NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_noaction_del\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_a_18021\" AFTER UPDATE ON public.reach_contacts FROM referral_links NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_noaction_upd\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_c_17500\" AFTER INSERT ON public.reach_contacts FROM profiles NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_check_ins\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_c_17501\" AFTER UPDATE ON public.reach_contacts FROM profiles NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_check_upd\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_c_17505\" AFTER INSERT ON public.reach_contacts FROM profiles NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_check_ins\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_c_17506\" AFTER UPDATE ON public.reach_contacts FROM profiles NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_check_upd\"()",
+        "CREATE TRIGGER enforce_reach_contact_limit_trigger BEFORE INSERT OR UPDATE OF status, owner_id ON public.reach_contacts FOR EACH ROW EXECUTE FUNCTION app_private.enforce_reach_contact_limit()",
+        "CREATE TRIGGER sync_member_reach_counts_trigger AFTER INSERT OR DELETE OR UPDATE ON public.reach_contacts FOR EACH ROW EXECUTE FUNCTION app_private.sync_member_reach_counts()",
+        "CREATE TRIGGER touch_reach_contact_updated_at_trigger BEFORE UPDATE ON public.reach_contacts FOR EACH ROW EXECUTE FUNCTION app_private.touch_reach_contact_updated_at()"
+      ],
+      "function": {
+        "owner": "10",
+        "acl": [
+          "postgres=X/postgres"
+        ],
+        "definer": true,
+        "config": [
+          "search_path=\"\""
+        ]
+      },
+      "indexes": [
+        "CREATE UNIQUE INDEX reach_contacts_id_owner_key ON public.reach_contacts USING btree (id, owner_id)",
+        "CREATE INDEX reach_contacts_linked_profile_idx ON public.reach_contacts USING btree (linked_profile_id)",
+        "CREATE UNIQUE INDEX reach_contacts_owner_linked_profile_uidx ON public.reach_contacts USING btree (owner_id, linked_profile_id) WHERE (linked_profile_id IS NOT NULL)",
+        "CREATE INDEX reach_contacts_owner_status_idx ON public.reach_contacts USING btree (owner_id, status, updated_at DESC)",
+        "CREATE UNIQUE INDEX reach_contacts_pkey ON public.reach_contacts USING btree (id)"
+      ],
+      "roles": [
+        {
+          "rolname": "anon",
+          "rolsuper": false,
+          "rolbypassrls": false
+        },
+        {
+          "rolname": "authenticated",
+          "rolsuper": false,
+          "rolbypassrls": false
+        },
+        {
+          "rolname": "service_role",
+          "rolsuper": false,
+          "rolbypassrls": true
+        }
+      ]
+    },
+    "cluster": {
+      "version": "PostgreSQL 17.11 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+      "data": "/var/folders/ks/d_d9y4vx1mq1nm63bjgh8n_40000gn/T/lockliel-myfive-sql-1FTJA0/data",
+      "socket": "/var/folders/ks/d_d9y4vx1mq1nm63bjgh8n_40000gn/T/lockliel-myfive-sql-1FTJA0/socket",
+      "tcp": "",
+      "serverAddress": null
+    },
+    "catalogAfter": {
+      "policies": [
+        {
+          "schemaname": "public",
+          "tablename": "reach_contacts",
+          "policyname": "reach_contacts_owner_delete",
+          "permissive": "PERMISSIVE",
+          "roles": [
+            "authenticated"
+          ],
+          "cmd": "DELETE",
+          "qual": "(owner_id = ( SELECT auth.uid() AS uid))",
+          "with_check": null
+        },
+        {
+          "schemaname": "public",
+          "tablename": "reach_contacts",
+          "policyname": "reach_contacts_owner_insert",
+          "permissive": "PERMISSIVE",
+          "roles": [
+            "authenticated"
+          ],
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "(owner_id = ( SELECT auth.uid() AS uid))"
+        },
+        {
+          "schemaname": "public",
+          "tablename": "reach_contacts",
+          "policyname": "reach_contacts_owner_select",
+          "permissive": "PERMISSIVE",
+          "roles": [
+            "authenticated"
+          ],
+          "cmd": "SELECT",
+          "qual": "(owner_id = ( SELECT auth.uid() AS uid))",
+          "with_check": null
+        },
+        {
+          "schemaname": "public",
+          "tablename": "reach_contacts",
+          "policyname": "reach_contacts_owner_update",
+          "permissive": "PERMISSIVE",
+          "roles": [
+            "authenticated"
+          ],
+          "cmd": "UPDATE",
+          "qual": "(owner_id = ( SELECT auth.uid() AS uid))",
+          "with_check": "(owner_id = ( SELECT auth.uid() AS uid))"
+        }
+      ],
+      "columns": [
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "YES"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "INSERT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "REFERENCES",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "SELECT",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "created_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "display_name",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "last_shared_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "linked_profile_id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "next_follow_up_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "owner_id",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "private_notes",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "relationship_context",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "status",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "table_catalog": "postgres",
+          "table_schema": "public",
+          "table_name": "reach_contacts",
+          "column_name": "updated_at",
+          "privilege_type": "UPDATE",
+          "is_grantable": "NO"
+        }
+      ],
+      "triggers": [
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_a_18020\" AFTER DELETE ON public.reach_contacts FROM referral_links NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_noaction_del\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_a_18021\" AFTER UPDATE ON public.reach_contacts FROM referral_links NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_noaction_upd\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_c_17500\" AFTER INSERT ON public.reach_contacts FROM profiles NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_check_ins\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_c_17501\" AFTER UPDATE ON public.reach_contacts FROM profiles NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_check_upd\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_c_17505\" AFTER INSERT ON public.reach_contacts FROM profiles NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_check_ins\"()",
+        "CREATE CONSTRAINT TRIGGER \"RI_ConstraintTrigger_c_17506\" AFTER UPDATE ON public.reach_contacts FROM profiles NOT DEFERRABLE INITIALLY IMMEDIATE FOR EACH ROW EXECUTE FUNCTION \"RI_FKey_check_upd\"()",
+        "CREATE TRIGGER enforce_reach_contact_limit_trigger BEFORE INSERT OR UPDATE OF status, owner_id ON public.reach_contacts FOR EACH ROW EXECUTE FUNCTION app_private.enforce_reach_contact_limit()",
+        "CREATE TRIGGER sync_member_reach_counts_trigger AFTER INSERT OR DELETE OR UPDATE ON public.reach_contacts FOR EACH ROW EXECUTE FUNCTION app_private.sync_member_reach_counts()",
+        "CREATE TRIGGER touch_reach_contact_updated_at_trigger BEFORE UPDATE ON public.reach_contacts FOR EACH ROW EXECUTE FUNCTION app_private.touch_reach_contact_updated_at()"
+      ],
+      "function": {
+        "owner": "10",
+        "acl": [
+          "postgres=X/postgres"
+        ],
+        "definer": true,
+        "config": [
+          "search_path=\"\""
+        ]
+      },
+      "indexes": [
+        "CREATE UNIQUE INDEX reach_contacts_id_owner_key ON public.reach_contacts USING btree (id, owner_id)",
+        "CREATE INDEX reach_contacts_linked_profile_idx ON public.reach_contacts USING btree (linked_profile_id)",
+        "CREATE UNIQUE INDEX reach_contacts_owner_linked_profile_uidx ON public.reach_contacts USING btree (owner_id, linked_profile_id) WHERE (linked_profile_id IS NOT NULL)",
+        "CREATE INDEX reach_contacts_owner_status_idx ON public.reach_contacts USING btree (owner_id, status, updated_at DESC)",
+        "CREATE UNIQUE INDEX reach_contacts_pkey ON public.reach_contacts USING btree (id)"
+      ],
+      "roles": [
+        {
+          "rolname": "anon",
+          "rolsuper": false,
+          "rolbypassrls": false
+        },
+        {
+          "rolname": "authenticated",
+          "rolsuper": false,
+          "rolbypassrls": false
+        },
+        {
+          "rolname": "service_role",
+          "rolsuper": false,
+          "rolbypassrls": true
+        }
+      ]
+    },
+    "unicodeSearch": [
+      {
+        "search": "i",
+        "sqlNames": [
+          "Synthetic 385",
+          "Synthetic 33",
+          "Synthetic 786",
+          "Synthetic 153",
+          "Synthetic 141",
+          "Synthetic 933",
+          "Synthetic 633",
+          "Synthetic 322",
+          "Synthetic 511",
+          "Synthetic 796",
+          "Synthetic 985",
+          "Synthetic 272",
+          "Synthetic 461",
+          "Synthetic 309",
+          "Synthetic 464",
+          "Synthetic 78",
+          "Synthetic 575",
+          "Synthetic 397",
+          "Synthetic 568",
+          "Synthetic 231",
+          "Synthetic 541",
+          "Synthetic 189",
+          "Synthetic 2",
+          "Synthetic 585",
+          "Synthetic 880",
+          "Synthetic 331"
+        ],
+        "responseAccepted": true
+      },
+      {
+        "search": "İ",
+        "sqlNames": [
+          "İpek"
+        ],
+        "responseAccepted": true
+      },
+      {
+        "search": "é",
+        "sqlNames": [],
+        "responseAccepted": true
+      },
+      {
+        "search": "É",
+        "sqlNames": [],
+        "responseAccepted": true
+      }
+    ],
+    "supplementaryUnicodeAccepted": true,
+    "ambiguousAddRows": 2,
+    "concurrentReachCount": {
+      "recorded": 6,
+      "actual": 6
+    }
+  },
+  "preservation": {}
+}
