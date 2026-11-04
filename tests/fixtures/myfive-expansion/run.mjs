@@ -4,12 +4,16 @@ import {join} from 'node:path';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {parseReachPage,reachPageQuery,finishReachPage} from '../../../netlify/lib/my-five-pagination.mjs';
-import {aggregateSelect,aggregateMutation} from './sql-shape.mjs';
+import {aggregateSelect,aggregateMutation,databaseLocaleQuery} from './sql-shape.mjs';
 const literal=v=>`'${String(v).replaceAll("'","''")}'`;
 export async function runExpansion({sql,args,env,repo}) {
- const evidence={checks:[],performance:[],observations:{},preservation:{}};
+ const evidence={checks:[],performance:[],observations:{},preservation:{},failures:[],completed:false};
+ let phase='fixture orchestration';
  const saveEvidence=()=>writeFileSync(join(repo,'docs/myfive-sql/evidence.json'),JSON.stringify(evidence,null,2)+'\n');
- const check=(name,fn)=>{try{fn();evidence.checks.push(name);console.log('PASS '+name);}catch(error){evidence.failure={check:name,message:error.message};throw error;}finally{saveEvidence();}};
+ const check=(name,fn)=>{phase=name;try{fn();evidence.checks.push(name);console.log('PASS '+name);}catch(error){evidence.failure={check:name,message:error.message};throw error;}finally{saveEvidence();phase='fixture orchestration';}};
+ // Read-only forensic observations may fail independently; retain all failures and never mark a complete pass.
+ const observe=(name,fn)=>{phase=name;try{evidence.observations[name]=fn();}catch(error){evidence.failures.push({phase:name,message:error.message});}finally{saveEvidence();phase='fixture orchestration';}};
+ try{
  const digest=()=>Object.fromEntries(readdirSync(join(repo,'supabase/migrations')).filter(f=>f.endsWith('.sql')).map(f=>[f,createHash('sha256').update(readFileSync(join(repo,'supabase/migrations',f))).digest('hex')]));
  const hashes=digest();assert.equal(Object.keys(hashes).length,280);
  const original=sql("select pg_get_functiondef('app_private.enforce_reach_contact_limit()'::regprocedure);");
@@ -61,7 +65,7 @@ export async function runExpansion({sql,args,env,repo}) {
  sql(auth(A,`update public.reach_contacts set private_notes='Changed without reorder' where id='${firstIDs[0]}';delete from public.reach_contacts where id='${firstIDs.find(value=>value!==id)}'`));
  check('updated_at edit and deletion do not repeat prior cursor rows',()=>{const next=parseReachPage(new URLSearchParams({reachLimit:'5',reachCursor:firstResult.page.nextCursor}),A);assert.ok(finishReachPage(queryRows(next),next).contacts.every(r=>!firstIDs.includes(r.id)));});
  evidence.observations.unicodeSearch=[];
- for(const search of ['i','İ','é','É']){const page=parseReachPage(new URLSearchParams({reachSearch:search}),A),data=queryRows(page);let accepted=true;try{finishReachPage(data,page);}catch{accepted=false;}evidence.observations.unicodeSearch.push({search,sqlNames:data.map(r=>r.display_name),responseAccepted:accepted});}
+ for(const search of ['i','İ','é','É']){const page=parseReachPage(new URLSearchParams({reachSearch:search}),A),data=queryRows(page);let accepted=true;try{finishReachPage(data,page);}catch{accepted=false;}evidence.observations.unicodeSearch.push({search,sqlNames:data.map(r=>r.display_name),responseAccepted:accepted});saveEvidence();}
  sql(auth(A,`insert into public.reach_contacts(owner_id,display_name)values('${A}',repeat('😀',120))`));
  const emojiPage=parseReachPage(new URLSearchParams(),A);const emoji=rows(A,`select owner_id,id,display_name,status,created_at from public.reach_contacts where display_name=repeat('😀',120)`);check('database supplementary Unicode boundary accepted by pinned compatibility helper',()=>{assert.equal(finishReachPage(emoji,emojiPage).contacts[0].display_name,'😀'.repeat(120));evidence.observations.supplementaryUnicodeAccepted=true;});
  const prior=rows(A,`select updated_at,status from public.reach_contacts where id='${id}'`)[0];
@@ -80,7 +84,7 @@ export async function runExpansion({sql,args,env,repo}) {
  check('four simultaneous same-owner inserts retain all committed rows',()=>assert.equal(Number(sql(auth(A,'select count(*) from public.reach_contacts')).trim()),before+4));
  const pair=rows(A,`select id from public.reach_contacts where display_name like 'Concurrent %' order by id limit 2`).map(r=>r.id);
  await Promise.all(pair.map((contact,i)=>asyncSQL(auth(A,`update public.reach_contacts set status='growing' where id='${contact}';select pg_sleep(${i===0?0.15:0})`))));
- evidence.observations.concurrentReachCount=JSON.parse(sql(`select json_build_object('recorded',(select reach_one_count from public.member_journey where profile_id='${A}'),'actual',(select count(*) from public.reach_contacts where owner_id='${A}' and status in('invited','connected','growing','completed')));`).trim());
+ evidence.observations.concurrentReachCount=JSON.parse(sql(`select json_build_object('recorded',(select reach_one_count from public.member_journey where profile_id='${A}'),'actual',(select count(*) from public.reach_contacts where owner_id='${A}' and status in('invited','connected','growing','completed')));`).trim());saveEvidence();
  await Promise.all(pair.map(contact=>asyncSQL(auth(A,`delete from public.reach_contacts where id='${contact}'`))));
  check('concurrent removal preserves other rows',()=>assert.equal(Number(sql(auth(A,'select count(*) from public.reach_contacts')).trim()),before+2));
  check('duplicate owner-linked profile rejected by existing unique index',()=>{sql(`update public.reach_contacts set linked_profile_id='${B}' where id='${id}';`);assert.throws(()=>sql(`update public.reach_contacts set linked_profile_id='${B}' where id=(select id from public.reach_contacts where owner_id='${A}' and id<>'${id}' limit 1);`),/duplicate key/);});
@@ -92,15 +96,21 @@ export async function runExpansion({sql,args,env,repo}) {
  check('current-session predicate accepts active local fixture',()=>assert.equal(sql(sessionSQL('select app_private.current_session_is_active()')).trim(),'t'));
  sql(`delete from auth.sessions where id='${session}';`);
  check('current-session predicate rejects revoked fixture',()=>assert.equal(sql(sessionSQL('select app_private.current_session_is_active()')).trim(),'f'));
- evidence.observations.revokedMemberRlsVisibleCount=Number(sql(sessionSQL('select count(*) from public.reach_contacts')).trim());
- evidence.observations.sessionBoundary='Existing reach RLS uses owner identity, not active-session predicate; revocation is API/session-layer gate. No policy expanded.';
- evidence.observations.collation=JSON.parse(sql("select json_build_object('collate',current_setting('lc_collate'),'ctype',current_setting('lc_ctype'),'I_dotless','I' ilike 'ı','dotted_i','İ' ilike 'i','accent','É' ilike 'é','emojiLength',char_length(repeat('😀',120)));").trim());
- evidence.observations.ownerPlan=JSON.parse(sql(auth(A,`explain(analyze,buffers,format json) select id,created_at from public.reach_contacts where owner_id='${A}' order by created_at desc,id desc limit 26`)));
- evidence.observations.plans=JSON.parse(sql(`explain(analyze,buffers,format json) select id,created_at from public.reach_contacts where owner_id='${A}' order by created_at desc,id desc limit 26;`));
+ observe('revokedMemberRlsVisibleCount',()=>Number(sql(sessionSQL('select count(*) from public.reach_contacts')).trim()));
+ observe('sessionBoundary',()=>'Existing reach RLS uses owner identity, not active-session predicate; revocation is API/session-layer gate. No policy expanded.');
+ observe('collation',()=>JSON.parse(sql(databaseLocaleQuery).trim()));
+ observe('ownerPlan',()=>JSON.parse(sql(auth(A,`explain(analyze,buffers,format json) select id,created_at from public.reach_contacts where owner_id='${A}' order by created_at desc,id desc limit 26`))));
+ observe('plans',()=>JSON.parse(sql(`explain(analyze,buffers,format json) select id,created_at from public.reach_contacts where owner_id='${A}' order by created_at desc,id desc limit 26;`)));
+ phase='read expanded count before restoration';
  const finalCount=sql(auth(A,'select count(*) from public.reach_contacts')).trim();
- sql(original);check('rollback function replacement preserves expanded data and catalog',()=>{assert.equal(sql(auth(A,'select count(*) from public.reach_contacts')).trim(),finalCount);assert.equal(sql(catalog),baseline);});
+ phase='restore original cap function';
+ sql(original);check('rollback function replacement preserves expanded data and catalog',()=>{assert.equal(sql(auth(A,'select count(*) from public.reach_contacts')).trim(),finalCount);assert.equal(sql(catalog),baseline);assert.equal(sql("select pg_get_functiondef('app_private.enforce_reach_contact_limit()'::regprocedure);"),original);});
  check('restored original cap prospectively rejects additional active contact',()=>assert.throws(()=>sql(auth(A,`insert into public.reach_contacts(owner_id,display_name)values('${A}','Must fail under old cap')`)),/no more than five active/));
+ phase='final migration byte preservation';
  assert.deepEqual(digest(),hashes);evidence.preservation={migrationCount:280,hashesUnchanged:true,sqlProposalUnnumbered:true,fixtureOnly:true};
  writeFileSync(join(repo,'docs/myfive-sql/evidence.json'),JSON.stringify(evidence,null,2)+'\n');
+ if(evidence.failures.length)throw Error('Independent local evidence observations failed; see preserved phases');
+ evidence.completed=true;
  console.log(`My Five expansion: ${evidence.checks.length} explicit checks passed; observations recorded without treating limitations as success.`);
+ }catch(error){evidence.failure??={phase,message:error.message};throw error;}finally{saveEvidence();}
 }

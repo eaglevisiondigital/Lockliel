@@ -7,3 +7,5 @@ export function aggregateMutation(statement) {
  if(!/^(update|delete|insert)\s/i.test(statement.trim())||! /\breturning\b/i.test(statement))throw Error('Expected local fixture mutation with RETURNING');
  return `with changed as (${statement}) select coalesce(json_agg(row_to_json(changed)),'[]') from changed`;
 }
+// PostgreSQL17 catalog columns, verified against installed catalog/pg_database.h.
+export const databaseLocaleQuery="select json_build_object('collate',datcollate,'ctype',datctype,'I_dotless','I' ilike 'ı','dotted_i','İ' ilike 'i','accent','É' ilike 'é','emojiLength',char_length(repeat('😀',120))) from pg_catalog.pg_database where datname=current_database();";

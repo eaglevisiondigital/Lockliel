@@ -1,3 +1,5 @@
+> Historical first-run report. The separately authorized renewed run is documented in [RUN_2_RESULT.md](RUN_2_RESULT.md); neither run completed all required checks.
+
 # My Five disposable SQL validation — partial result, blocked
 
 The sole authorized fixture ran once and was removed. No replacement fixture was created.
