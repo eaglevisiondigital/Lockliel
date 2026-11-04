@@ -1,0 +1,58 @@
+PASS targeted catalog parity, existing-schema no-DDL replay, and 3 drift rejection cases.
+PASS incompatible legacy email abort and transactional constraint recovery.
+PASS ACL production_full8: exact275–279 catalog, unchanged defaults, final zero service table/column privileges; 13 actual grant defects rejected.
+PASS ACL restricted_zero: exact275–279 catalog, unchanged defaults, final zero service table/column privileges; 13 actual grant defects rejected.
+PASS ACL cases A/B/C/D: production full8, restricted defaults, excessive actual grants, missing/incomplete279 fail closed.
+Replayed 280 authoritative migrations without historical supplements in disposable PostgreSQL 17 (TCP disabled).
+PASS account_deletion_execution.sql (rolled back)
+PASS account_deletion_readiness.sql (rolled back)
+PASS authorization_boundaries.sql (rolled back)
+PASS course_duration_policy.sql (rolled back)
+PASS course_engine_standard.sql (rolled back)
+PASS course_persistence_regression.sql (rolled back)
+PASS course_private_notes_privileges.sql (rolled back)
+PASS course_publication_authorization.sql (rolled back)
+PASS course_readiness_duration.sql (rolled back)
+PASS course_release_authorization.sql (rolled back)
+PASS deletion_preflight_access.sql (rolled back)
+PASS email_constraint_compatibility.sql (rolled back)
+PASS getting_a_grip_invitation.sql (rolled back)
+PASS integrity_staff_execution.sql (rolled back)
+PASS member_journey_core.sql (rolled back)
+PASS my_five_guided_follow_up.sql (rolled back)
+PASS reconciled_review_share.sql (rolled back)
+Passed 17 SQL test files.
+PASS isolated280 operational readiness: exact update, lower/wrong ledger, missing objects, catalog/ACL drift, role denials, hook unchanged and maintenance ON (rolled back).
+PASS isolated paused reads, publication/enrollment/translation/private data boundaries, direct and indirect write denial (rolled back).
+PASS original sixth active insertion rejected for exact cap reason
+PASS proposal transaction rollback preserves function/catalog
+PASS proposal preserves policies/ACLs/triggers/indexes/role attributes
+PASS 5 active contacts accepted under actual authenticated role
+PASS 5 actual SQL cursor traversal exactly once
+PASS 25 active contacts accepted under actual authenticated role
+PASS 25 actual SQL cursor traversal exactly once
+PASS 100 active contacts accepted under actual authenticated role
+PASS 100 actual SQL cursor traversal exactly once
+PASS 1000 active contacts accepted under actual authenticated role
+PASS 1000 actual SQL cursor traversal exactly once
+PASS cross-owner SELECT hidden
+file:///private/tmp/lockliel-myfive-sql-validation/scripts/test-myfive-sql.mjs:20
+    throw new Error(`${command} failed: ${result.error?.message || result.stderr || result.stdout}`);
+          ^
+
+Error: psql failed: ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: ...oalesce(json_agg(row_to_json(r)),'[]') from (with changed as...
+                                                             ^
+
+    at run (file:///private/tmp/lockliel-myfive-sql-validation/scripts/test-myfive-sql.mjs:20:11)
+    at sql (file:///private/tmp/lockliel-myfive-sql-validation/scripts/test-myfive-sql.mjs:32:31)
+    at rows (file:///private/tmp/lockliel-myfive-sql-validation/tests/fixtures/myfive-expansion/run.mjs:21:39)
+    at file:///private/tmp/lockliel-myfive-sql-validation/tests/fixtures/myfive-expansion/run.mjs:41:70
+    at check (file:///private/tmp/lockliel-myfive-sql-validation/tests/fixtures/myfive-expansion/run.mjs:10:26)
+    at runExpansion (file:///private/tmp/lockliel-myfive-sql-validation/tests/fixtures/myfive-expansion/run.mjs:41:2)
+    at file:///private/tmp/lockliel-myfive-sql-validation/scripts/test-myfive-sql.mjs:183:7
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.20.0
