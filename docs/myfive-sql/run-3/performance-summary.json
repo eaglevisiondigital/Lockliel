@@ -1,0 +1,134 @@
+[
+  {
+    "rows": 5,
+    "insertMs": 64.97,
+    "pages": 1,
+    "page": {
+      "executionMs": 0.361,
+      "planningMs": 1.312,
+      "returned": 5,
+      "sort": [
+        "quicksort"
+      ],
+      "indexes": [
+        "reach_contacts_owner_status_idx"
+      ],
+      "scanRows": [
+        5
+      ]
+    },
+    "filter": {
+      "executionMs": 0.437,
+      "planningMs": 2.461,
+      "returned": 5,
+      "sort": [
+        "quicksort"
+      ],
+      "indexes": [
+        "reach_contacts_owner_status_idx"
+      ],
+      "scanRows": [
+        5
+      ]
+    }
+  },
+  {
+    "rows": 25,
+    "insertMs": 272.09,
+    "pages": 1,
+    "page": {
+      "executionMs": 2.095,
+      "planningMs": 1.685,
+      "returned": 25,
+      "sort": [
+        "quicksort"
+      ],
+      "indexes": [
+        "reach_contacts_owner_status_idx"
+      ],
+      "scanRows": [
+        25
+      ]
+    },
+    "filter": {
+      "executionMs": 0.21,
+      "planningMs": 1.45,
+      "returned": 25,
+      "sort": [
+        "quicksort"
+      ],
+      "indexes": [
+        "reach_contacts_owner_status_idx"
+      ],
+      "scanRows": [
+        25
+      ]
+    }
+  },
+  {
+    "rows": 100,
+    "insertMs": 657.94,
+    "pages": 4,
+    "page": {
+      "executionMs": 0.213,
+      "planningMs": 1.929,
+      "returned": 26,
+      "sort": [
+        "top-N heapsort"
+      ],
+      "indexes": [
+        "reach_contacts_owner_status_idx"
+      ],
+      "scanRows": [
+        100
+      ]
+    },
+    "filter": {
+      "executionMs": 0.282,
+      "planningMs": 3.26,
+      "returned": 26,
+      "sort": [
+        "top-N heapsort"
+      ],
+      "indexes": [
+        "reach_contacts_owner_status_idx"
+      ],
+      "scanRows": [
+        100
+      ]
+    }
+  },
+  {
+    "rows": 1000,
+    "insertMs": 1015.79,
+    "pages": 40,
+    "page": {
+      "executionMs": 1.278,
+      "planningMs": 1.928,
+      "returned": 26,
+      "sort": [
+        "top-N heapsort"
+      ],
+      "indexes": [
+        "reach_contacts_owner_status_idx"
+      ],
+      "scanRows": [
+        1000
+      ]
+    },
+    "filter": {
+      "executionMs": 3.052,
+      "planningMs": 15.005,
+      "returned": 26,
+      "sort": [
+        "top-N heapsort"
+      ],
+      "indexes": [
+        "reach_contacts_owner_status_idx"
+      ],
+      "scanRows": [
+        1000
+      ]
+    }
+  }
+]

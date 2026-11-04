@@ -1,3 +1,5 @@
+> Historical partial-run record. The separately authorized completion run is documented in [COMPLETION_RESULT.md](COMPLETION_RESULT.md).
+
 # Renewed single-fixture SQL validation — incomplete
 
 The owner explicitly renewed authorization for one additional disposable fixture. That allowance was used once. No automatic replacement was created.

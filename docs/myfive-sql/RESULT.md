@@ -1,3 +1,5 @@
+> Historical partial-run record. The separately authorized completion run is documented in [COMPLETION_RESULT.md](COMPLETION_RESULT.md).
+
 > Historical first-run report. The separately authorized renewed run is documented in [RUN_2_RESULT.md](RUN_2_RESULT.md); neither run completed all required checks.
 
 # My Five disposable SQL validation — partial result, blocked
