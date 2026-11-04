@@ -6,3 +6,10 @@ test('mutation aggregate has a top-level WITH',()=>{for(const stmt of ['update x
 test('mutation aggregate rejects missing RETURNING and SELECT',()=>{assert.throws(()=>aggregateMutation('update x set a=1'));assert.throws(()=>aggregateMutation('select id from x'));});
 
 test('locale metadata uses PG17 database catalog, not removed settings',()=>{assert.match(databaseLocaleQuery,/from pg_catalog\.pg_database where datname=current_database\(\)/);assert.match(databaseLocaleQuery,/datcollate/);assert.match(databaseLocaleQuery,/datctype/);assert.ok(!databaseLocaleQuery.includes('current_setting'));});
+
+import {PassThrough} from 'node:stream';
+import {parseRecoveryCommand,waitForRecoveryCommand} from './fixtures/myfive-expansion/recovery-control.mjs';
+test('recovery accepts only explicit fixed-module hash or stop',()=>{assert.equal(parseRecoveryCommand('stop'),null);assert.equal(parseRecoveryCommand('recover '+'a'.repeat(64)),'a'.repeat(64));for(const value of ['recover /tmp/file','retry','recover '+ 'A'.repeat(64),'recover '+'a'.repeat(64)+' extra'])assert.throws(()=>parseRecoveryCommand(value));});
+test('recovery EOF closes without invocation',async()=>{const input=new PassThrough();const result=waitForRecoveryCommand(input,100);input.end();assert.equal(await result,null);});
+test('recovery timeout closes without invocation',async()=>{const input=new PassThrough();assert.equal(await waitForRecoveryCommand(input,5),null);input.destroy();});
+test('recovery consumes one line only',async()=>{const input=new PassThrough();const result=waitForRecoveryCommand(input,100);input.write('stop\nrecover '+'a'.repeat(64)+'\n');assert.equal(await result,'stop');input.end();});

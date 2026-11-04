@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {parseRecoveryCommand,waitForRecoveryCommand} from '../tests/fixtures/myfive-expansion/recovery-control.mjs';
 import {runExpansion} from '../tests/fixtures/myfive-expansion/run.mjs';
 import {verifyCourseACLMatrix} from '../tests/support/course-acl-matrix.mjs';
 
@@ -28,6 +30,7 @@ const data = join(root, 'data');
 const socket = join(root, 'socket');
 mkdirSync(socket, {mode: 0o700});
 let started = false;
+let ownedPid=null;
 const args = ['-X', '-h', socket, '-p', '5432', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'];
 function sql(source) { return run('psql', [...args, '-qAt'], {input: source}); }
 function cleanup() {
@@ -53,6 +56,7 @@ try {
   if (resolve(actual) !== resolve(data) || sql('select inet_server_addr() is null;').trim() !== 't') {
     throw new Error('Refusing SQL tests: disposable socket-only cluster identity not verified.');
   }
+  ownedPid=readFileSync(join(data,'postmaster.pid'),'utf8').split('\n')[0];
   sql(readFileSync(join(repo, 'tests/support/supabase-compat.sql'), 'utf8'));
   const catalogQuery = readFileSync(join(repo, 'supabase/verification/review-share-catalog.sql'), 'utf8');
   const catalogExpected = JSON.parse(readFileSync(join(repo, 'supabase/verification/review-share-live-20260926.json'), 'utf8'));
@@ -180,5 +184,25 @@ try {
 
 
   }
-await runExpansion({sql,run,args,env,repo,socket,data});
+try { await runExpansion({sql,run,args,env,repo,socket,data}); }
+catch(error) {
+ console.error('Extension stopped: '+error.message);
+ console.error('Owned fixture held for at most five minutes. Stop, or independently review the fixed recovery module then provide its SHA256. No automatic retry.');
+ const command=await waitForRecoveryCommand(process.stdin);
+ if(command===null)throw error;
+ const expected=parseRecoveryCommand(command);
+ if(expected===null)throw error;
+ // A single explicit invocation only; any failure falls directly through finally cleanup.
+ if(readFileSync(join(data,'postmaster.pid'),'utf8').split('\n')[0]!==ownedPid||!/^\d+$/.test(ownedPid))throw Error('Owned fixture PID mismatch');
+ process.kill(Number(ownedPid),0);
+ if(resolve(sql("select current_setting('data_directory');").trim())!==resolve(data)||sql('select inet_server_addr() is null;').trim()!=='t'||sql("select current_setting('listen_addresses');").trim()!==''||resolve(sql("select current_setting('unix_socket_directories');").trim())!==resolve(socket))throw Error('Owned fixture identity mismatch');
+ const recoveryPath=join(repo,'tests/fixtures/myfive-expansion/recovery.mjs');
+ const recoveryBytes=readFileSync(recoveryPath);
+ const actual=createHash('sha256').update(recoveryBytes).digest('hex');
+ if(actual!==expected)throw Error('Recovery module hash mismatch');
+ const receipt={originalFailure:error.message,recoverySha256:actual,attempted:true,completed:false};
+ try {const {runRecovery}=await import('data:text/javascript;base64,'+recoveryBytes.toString('base64'));await runRecovery({sql,run,args,env,repo,socket,data});receipt.completed=true;}
+ finally {writeFileSync(join(repo,'docs/myfive-sql/recovery-receipt.json'),JSON.stringify(receipt,null,2)+'\n');}
+}
+
 } finally { cleanup(); }

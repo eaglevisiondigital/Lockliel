@@ -42,6 +42,8 @@ export async function runExpansion({sql,args,env,repo}) {
   }while(cursor);
   check(`${n} actual SQL cursor traversal exactly once`,()=>{assert.equal(seen.length,n);assert.equal(new Set(seen).size,n);});
   evidence.performance.at(-1).pages=pages;
+  observe(`scale${n}OwnerPlan`,()=>JSON.parse(sql(auth(A,`explain(analyze,buffers,format json) select id,created_at from public.reach_contacts where owner_id='${A}' order by created_at desc,id desc limit 26`))));
+  observe(`scale${n}FilteredOwnerPlan`,()=>JSON.parse(sql(auth(A,`explain(analyze,buffers,format json) select id,created_at from public.reach_contacts where owner_id='${A}' and status in('praying','invited','connected','growing') and display_name ilike '%Synthetic%' order by created_at desc,id desc limit 26`))));
  }
  sql(auth(B,`insert into public.reach_contacts(owner_id,display_name,private_notes) values('${B}','Other owner','Synthetic private')`));
  check('cross-owner SELECT hidden',()=>assert.equal(rows(A,`select id from public.reach_contacts where owner_id='${B}'`).length,0));
@@ -50,7 +52,21 @@ export async function runExpansion({sql,args,env,repo}) {
  check('owner and linked identity rewrites denied',()=>{for(const field of ['owner_id','linked_profile_id'])assert.throws(()=>sql(auth(A,`update public.reach_contacts set ${field}='${B}' where owner_id='${A}'`)),/permission denied/);});
  check('anonymous SELECT denied',()=>assert.throws(()=>sql('begin;set local role anon;select * from public.reach_contacts;rollback;'),/permission denied/));
  check('retained My Five private notes/consent/resource/inviter regression',()=>sql('begin;'+readFileSync(join(repo,'supabase/tests/my_five_guided_follow_up.sql'),'utf8')+'rollback;'));
- check('retained original inviter and recipient continuation',()=>sql('begin;'+readFileSync(join(repo,'supabase/tests/getting_a_grip_invitation.sql'),'utf8')+'rollback;'));
+ check('original inviter remains separate from approved mentor and revoked follow-up',()=>{
+ const fixture=readFileSync(join(repo,'supabase/tests/getting_a_grip_invitation.sql'),'utf8');
+ const marker=' -- Use a synthetic locale to isolate this fixture from historical seeded courses.';
+ assert.equal(fixture.split(marker).length,2);
+ const mentor=`
+ insert into public.leader_profiles(profile_id,leader_type,active)values(outsider,'mentor',true);
+ insert into public.leader_assignments(member_id,leader_id,assignment_type,status)values(member_id,outsider,'mentor','active');
+ assert (select original_inviter_id=inviter and current_leader_id=outsider from public.profiles where id=member_id),'Mentor overwrote original inviter';
+ assert not exists(select 1 from public.staff_roles where profile_id in(member_id,outsider)),'Mentor fixture granted staff';
+ update public.leader_assignments set status='paused' where leader_id=outsider;
+ assert (select original_inviter_id=inviter and current_leader_id is null from public.profiles where id=member_id),'Pause lost original inviter or retained leader';
+ assert not exists(select 1 from public.contact_permissions where profile_id=member_id and other_profile_id=outsider and permission_type='leader_followup' and revoked_at is null),'Paused mentorship retained follow-up permission';
+ `;
+ sql('begin;'+fixture.replace(marker,mentor+marker)+'rollback;');
+ });
  const id=rows(A,`select id from public.reach_contacts order by id limit 1`)[0].id;
  sql(auth(A,`update public.reach_contacts set status='paused' where id='${id}';update public.reach_contacts set status='growing' where id='${id}'`));
  check('reactivation beyond five succeeds',()=>assert.equal(rows(A,`select status from public.reach_contacts where id='${id}'`)[0].status,'growing'));
