@@ -1,3 +1,13 @@
+## Integrated Wave 281 SQL and unit verification (2026-11-29)
+
+Draft PR #6 at `2e328aea` still awaits the ordered audit and SQL repair landing.
+On an isolated candidate, PostgreSQL 17 replay passed 17 SQL files and applied
+281 migrations. The combined candidate build and typecheck exited 0. Offline
+Linux test prerequisites and the fixture-only adjustments in `1acc0f3` yielded
+2,851 guarded unit tests, with 2,840 passed, zero failed, and 11 skipped. The
+hosted run and fresh certification follow the authorized PR #6 landing.
+[Round 2 SQL and test evidence](docs/coordination/round2-l3-wave281-verification.md)
+
 ## Integrated Wave 281 SQL replay repair (2026-11-29)
 
 PR #6 head `2e328aea384cf14e11e4b865f0d1111a5ccd88c9` reproduced
