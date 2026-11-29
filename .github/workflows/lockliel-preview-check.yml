@@ -16,6 +16,9 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Fixture tests read immutable Git objects, including a baseline on wave281-closeout.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -27,6 +30,12 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Build
         run: npm run build
+      - name: Prepare offline fixture prerequisites
+        # Fixtures use private children under /private/tmp and an explicit UTF-8 locale.
+        run: |
+          sudo install -d -m 0755 /private
+          sudo install -d -m 1777 /private/tmp
+          sudo locale-gen en_US.UTF-8
       - run: npm run test:unit
       - run: npm run typecheck
   sql:
