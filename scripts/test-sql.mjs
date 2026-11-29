@@ -105,6 +105,11 @@ try {
     console.log('PASS incompatible legacy email abort and transactional constraint recovery.');
   }
   const migrations = readdirSync(join(repo, 'supabase/migrations')).filter(f => f.endsWith('.sql')).sort();
+  const courseRelease280 = '20261001211009_lockliel_current_trusted_duration_progression.sql';
+  const courseReleaseIndex = migrations.indexOf(courseRelease280);
+  if (!review275) {
+    assert.equal(courseReleaseIndex, 279, 'Operational course fixtures require the exact migration-280 checkpoint.');
+  }
   for (const file of review275 ? migrations.slice(0, 274) : migrations) {
     if (file === '20260929215159_lockliel_course_engine_standard.sql') verifyCourseACLMatrix(sql,repo,migrations);
     if (file === '20260926212002_lockliel_correct_profile_email_pattern.sql') {
@@ -113,7 +118,9 @@ try {
     }
     try { sql('begin;\n' + readFileSync(join(repo, 'supabase/migrations', file), 'utf8') + '\ncommit;'); }
     catch (error) { throw new Error(`Migration replay failed at ${file}: ${error.message}`); }
-
+    if (file === courseRelease280) {
+      verifyCourseOperations(migrations.slice(0, courseReleaseIndex + 1));
+    }
   }
   if (review275) {
     const reviewDir = join(repo, 'tests/fixtures/course-275-review');
@@ -133,49 +140,49 @@ try {
     }
     console.log(review279 ? 'Passed disposable before/after exact279 regression under both defaults.' : 'Passed focused 274/275 review; no CLI release rehearsal or later migrations.');
   } else {
-  console.log(`Replayed ${migrations.length} authoritative migrations without historical supplements in disposable PostgreSQL 17 (TCP disabled).`);
-  const tests = readdirSync(join(repo, 'supabase/tests')).filter(f => f.endsWith('.sql')).sort();
-  for (const file of tests) {
-    try { sql('begin;\n' + readFileSync(join(repo, 'supabase/tests', file), 'utf8') + '\nrollback;'); }
-    catch (error) { throw new Error(`SQL test failed at ${file}: ${error.message}`); }
-    console.log(`PASS ${file} (rolled back)`);
+    console.log(`Replayed ${migrations.length} authoritative migrations without historical supplements in disposable PostgreSQL 17 (TCP disabled).`);
+    const tests = readdirSync(join(repo, 'supabase/tests')).filter(f => f.endsWith('.sql')).sort();
+    for (const file of tests) {
+      try { sql('begin;\n' + readFileSync(join(repo, 'supabase/tests', file), 'utf8') + '\nrollback;'); }
+      catch (error) { throw new Error(`SQL test failed at ${file}: ${error.message}`); }
+      console.log(`PASS ${file} (rolled back)`);
+    }
+    console.log(`Passed ${tests.length} SQL test files.`);
   }
-  console.log(`Passed ${tests.length} SQL test files.`);
-  // Temporary readiness is operational SQL, intentionally outside migration history.
-  // Exercise its exact old-to-new update in this same disposable cluster only.
-  const unwrap = source => source.replace(/^begin;$/m, '').replace(/commit;\s*$/, '');
-  const ledger = migrations.map(file => `('${file.slice(0,14)}')`).join(',');
-  const oldInstall = unwrap(readFileSync(join(repo, 'supabase/verification/course-release-279/maintenance-install.sql'), 'utf8'));
-  const readinessUpdate = unwrap(readFileSync(join(repo, 'supabase/verification/course-release-280/maintenance-readiness-update.sql'), 'utf8'));
-  const readinessChecks = readFileSync(join(repo, 'tests/fixtures/course-280-readiness/checks.sql'), 'utf8').replace('-- APPLY_READINESS_UPDATE', () => readinessUpdate);
-  sql(`begin;
-    create role authenticator nologin;
-    create schema supabase_migrations;
-    create table supabase_migrations.schema_migrations(version text primary key);
-    insert into supabase_migrations.schema_migrations values ${ledger};
-    ${oldInstall}
-    ${readinessChecks}
-    rollback;`);
-  console.log('PASS isolated280 operational readiness: exact update, lower/wrong ledger, missing objects, catalog/ACL drift, role denials, hook unchanged and maintenance ON (rolled back).');
-  const safeReads=unwrap(readFileSync(join(repo,'supabase/verification/course-release-280/maintenance-safe-reads.sql'),'utf8'));
-  const pausedChecks=readFileSync(join(repo,'tests/fixtures/course-paused-reads/checks.sql'),'utf8');
-  sql(`begin;
-    create role authenticator nologin;
-    create schema supabase_migrations;
-    create table supabase_migrations.schema_migrations(version text primary key);
-    insert into supabase_migrations.schema_migrations values ${ledger};
-    ${unwrap(readFileSync(join(repo,'supabase/verification/course-release-280/maintenance-install.sql'),'utf8'))}
-    ${safeReads}
-    -- Exact hosted operation helper reproduced only in this disposable compatibility schema.
-    create function storage.allow_only_operation(expected_operation text) returns boolean language sql stable as $op$
-      select coalesce(regexp_replace(current_setting('storage.operation',true),'^storage[.]','')=regexp_replace(expected_operation,'^storage[.]','') and expected_operation<>'',false);
-    $op$;
-    ${unwrap(readFileSync(join(repo,'supabase/verification/course-release-280/maintenance-safe-resource-read.sql'),'utf8'))}
-    ${unwrap(readFileSync(join(repo,'supabase/verification/course-release-280/maintenance-safe-resource-info.sql'),'utf8'))}
-    ${pausedChecks}
-    rollback;`);
-  console.log('PASS isolated paused reads, publication/enrollment/translation/private data boundaries, direct and indirect write denial (rolled back).');
-
-
+  function verifyCourseOperations(courseMigrations) {
+    // Temporary readiness is operational SQL, intentionally outside migration history.
+    // Run at the exact course checkpoint before later migrations change the schema.
+    const unwrap = source => source.replace(/^begin;$/m, '').replace(/commit;\s*$/, '');
+    const ledger = courseMigrations.map(file => `('${file.slice(0,14)}')`).join(',');
+    const oldInstall = unwrap(readFileSync(join(repo, 'supabase/verification/course-release-279/maintenance-install.sql'), 'utf8'));
+    const readinessUpdate = unwrap(readFileSync(join(repo, 'supabase/verification/course-release-280/maintenance-readiness-update.sql'), 'utf8'));
+    const readinessChecks = readFileSync(join(repo, 'tests/fixtures/course-280-readiness/checks.sql'), 'utf8').replace('-- APPLY_READINESS_UPDATE', () => readinessUpdate);
+    sql(`begin;
+      create role authenticator nologin;
+      create schema supabase_migrations;
+      create table supabase_migrations.schema_migrations(version text primary key);
+      insert into supabase_migrations.schema_migrations values ${ledger};
+      ${oldInstall}
+      ${readinessChecks}
+      rollback;`);
+    console.log('PASS isolated280 operational readiness: exact update, lower/wrong ledger, missing objects, catalog/ACL drift, role denials, hook unchanged and maintenance ON (rolled back).');
+    const safeReads=unwrap(readFileSync(join(repo,'supabase/verification/course-release-280/maintenance-safe-reads.sql'),'utf8'));
+    const pausedChecks=readFileSync(join(repo,'tests/fixtures/course-paused-reads/checks.sql'),'utf8');
+    sql(`begin;
+      create role authenticator nologin;
+      create schema supabase_migrations;
+      create table supabase_migrations.schema_migrations(version text primary key);
+      insert into supabase_migrations.schema_migrations values ${ledger};
+      ${unwrap(readFileSync(join(repo,'supabase/verification/course-release-280/maintenance-install.sql'),'utf8'))}
+      ${safeReads}
+      -- Exact hosted operation helper reproduced only in this disposable compatibility schema.
+      create function storage.allow_only_operation(expected_operation text) returns boolean language sql stable as $op$
+        select coalesce(regexp_replace(current_setting('storage.operation',true),'^storage[.]','')=regexp_replace(expected_operation,'^storage[.]','') and expected_operation<>'',false);
+      $op$;
+      ${unwrap(readFileSync(join(repo,'supabase/verification/course-release-280/maintenance-safe-resource-read.sql'),'utf8'))}
+      ${unwrap(readFileSync(join(repo,'supabase/verification/course-release-280/maintenance-safe-resource-info.sql'),'utf8'))}
+      ${pausedChecks}
+      rollback;`);
+    console.log('PASS isolated paused reads, publication/enrollment/translation/private data boundaries, direct and indirect write denial (rolled back).');
   }
 } finally { cleanup(); }

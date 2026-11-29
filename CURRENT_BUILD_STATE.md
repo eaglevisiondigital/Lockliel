@@ -1,3 +1,16 @@
+## Integrated Wave 281 SQL replay repair (2026-11-29)
+
+PR #6 head `2e328aea384cf14e11e4b865f0d1111a5ccd88c9` reproduced
+`Expected280 closed maintenance required` locally in `npm run test:sql`
+after replaying 281 migrations and passing 17 SQL test files. The runner
+seeded a 281-version ledger for operational SQL that requires the exact
+280-version course checkpoint. The runner now exercises readiness and
+paused reads at migration 280 in separate rolled-back transactions, applies
+the My Five relationship-cap migration 281, and runs the 17 SQL files against
+the resulting schema. Local Node 22 / PostgreSQL 17 replays and the focused
+274/275 and 278/279 profiles pass. This is disposable verification. Hosted CI
+and integrated Wave 281 certification remain pending.
+
 ## Master experience design intake (2026-11-03)
 
 [Master design readiness](docs/master-experience/FIRST_OWNER_REVIEW_READINESS.md) records three actual independent local agents: brand provenance, 37-feature/35-requirement traceability and accessibility/privacy review. New owner palette/fonts/four-part mission govern new mockups only; existing application and assets remain preserved. The named 120-target register and five canonical journey definitions are missing, so no replacement targets or final mockups were invented. Exact open-right logo authority, brand guide and photo rights remain unresolved. All37 feature statuses remain unchanged. No production, Auth, database, migration, deployment, push or merge; J CONSUMED, reservation UNUSED. Public website content and a focused Drive metadata search were read only. Full deliverable awaits the specified references, not broader provider engineering.
