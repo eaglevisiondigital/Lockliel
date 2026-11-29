@@ -2,9 +2,10 @@
 
 ## Authoritative trusted-duration release280
 
-`npm run test:sql` replays280 authoritative migrations in a fresh socket-only
-PostgreSQL17 cluster, then runs17 SQL/RLS files, all8 duration cases, strict notes
-privileges and operational280 readiness tests. Historical279 bytes are unchanged.
+`npm run test:sql` replays 281 authoritative migrations in a fresh socket-only
+PostgreSQL 17 cluster. It runs the operational readiness and paused-read fixtures
+at the exact migration-280 checkpoint, then applies My Five migration 281 and
+runs 17 SQL/RLS files, including all 8 duration cases and strict notes privileges.
 The earlier proposal overlay is no longer executed by the full suite. Production-like
 and restricted default-ACL profiles still reject excessive actual notes privileges.
 The six-stage CLI rehearsal covers275–280. Local checks pass. Hosted280 is now applied only on the isolated project, with
@@ -44,7 +45,7 @@ The corrective regression profile is `npm run test:sql -- --review-279`. It pres
 the old274 upsert reproduction, applies275–278 in order inside disposable
 transactions, demonstrates inherited service-role TRUNCATE, then applies the exact279
 file and requires denial and working learner/RPC access. Both default-ACL profiles
-are covered. The full `npm run test:sql` now replays280 and includes the post279
+are covered. The full `npm run test:sql` includes the post279
 private-notes privilege test. See `docs/course-release-280-runbook.md` for the pinned
 six-stage package. Historical279 execution records remain in its older runbook. The full SQL command also exercises
 the exact temporary280 readiness update in a rolled-back disposable transaction,
