@@ -52,6 +52,14 @@ for(const altered of [false,true])test('independent IM: actual sealed bootstrap 
   const sourceSeal=`export const SOURCE_SEALS=Object.freeze(${JSON.stringify(seals)});\n`;
   let launcher=await readFile(new URL('../scripts/member-hosted/operator-binding-launch.command',import.meta.url),'utf8');
   launcher=launcher.replace(/check '[a-f0-9]{64}' "\$KIT\/operator-source-seal\.mjs"/,`check '${sha(sourceSeal)}' "$KIT/operator-source-seal.mjs"`).replace(/check '[a-f0-9]{64}' "\$KIT\/operator-binding\.mjs"/,`check '${sha(binding)}' "$KIT/operator-binding.mjs"`);
+  if(process.platform!=='darwin'){
+   // The temporary synthetic launcher seals its own runner. The reviewed launcher keeps its native pin.
+   const runtime="'"+process.execPath.replaceAll("'", "'\"'\"'")+"'";
+   const runtimeHash=sha(await readFile(process.execPath));
+   launcher=launcher
+    .replace(/check '[a-f0-9]{64}' '\/opt\/homebrew\/opt\/node@24\/bin\/node'/,()=>`check '${runtimeHash}' ${runtime}`)
+    .replace('LC_ALL=C /opt/homebrew/opt/node@24/bin/node ',()=>`LC_ALL=C ${runtime} `);
+  }
   await writeFile(join(kit,'operator-binding.mjs'),binding,{mode:0o600});await writeFile(join(kit,'dependency.mjs'),dependency,{mode:0o600});await writeFile(join(kit,'operator-source-seal.mjs'),sourceSeal,{mode:0o600});const path=join(kit,'operator-binding-launch.command');await writeFile(path,launcher,{mode:0o700});
   let result,failed=false;try{result=await exec('/bin/sh',[path,'--offline-verify'],{timeout:15000,maxBuffer:65536});}catch(error){failed=true;result=error;}
   assert.ok(result.stdout.trim(),result.stderr);const receipt=JSON.parse(result.stdout.trim());assert.equal(failed,altered);assert.equal(receipt.ok,!altered);let evaluated=true;try{await lstat(marker);}catch{evaluated=false;}assert.equal(evaluated,!altered);
