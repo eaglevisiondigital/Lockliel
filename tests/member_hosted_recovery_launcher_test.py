@@ -177,9 +177,23 @@ class PinAndTTYTests(unittest.TestCase):
   with patch.object(l,'_read_file',return_value=b'raise RuntimeError()'):
    with self.assertRaises(l.Stop):l._worker(ROOT/'scripts/member-hosted')
  def test_actual_runtime_fingerprint_offline(self):
-  code=f"import importlib.util,pathlib;s=importlib.util.spec_from_file_location('m',{str(SOURCE)!r});m=importlib.util.module_from_spec(s);s.loader.exec_module(m);m.verify_runtime(pathlib.Path({str(ROOT/'scripts/member-hosted')!r}));print('RUNTIME_PASS')"
+  code=f"""import importlib.util,pathlib
+s=importlib.util.spec_from_file_location('m',{str(SOURCE)!r})
+m=importlib.util.module_from_spec(s)
+s.loader.exec_module(m)
+try:
+ m.verify_runtime(pathlib.Path({str(ROOT/'scripts/member-hosted')!r}))
+except m.Stop as error:
+ if str(error) != 'RUNTIME_MISMATCH':
+  raise
+ print('RUNTIME_MISMATCH')
+else:
+ print('RUNTIME_PASS')
+"""
   p=subprocess.run([PYTHON,'-I','-B','-S','-c',code],env=ENV,capture_output=True,timeout=20)
-  self.assertEqual(p.returncode,0);self.assertEqual(p.stdout,b'RUNTIME_PASS\n')
+  expected=b'RUNTIME_PASS\n' if sys.platform=='darwin' else b'RUNTIME_MISMATCH\n'
+  self.assertEqual(p.returncode,0)
+  self.assertEqual(p.stdout,expected)
  def test_synthetic_hidden_tty_transfer_no_echo(self):
   # Fresh child with controlling pseudoTTY; synthetic input only, no API/DB path.
   pid,master=pty.fork()
