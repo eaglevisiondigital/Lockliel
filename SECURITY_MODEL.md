@@ -1,4 +1,18 @@
 
+## Integrated Wave 281 production dependency audit (2026-11-29)
+
+The production audit command on PR #6 baseline `2e328aea384cf14e11e4b865f0d1111a5ccd88c9` exited 1. The audit and installed production tree identify these paths.
+
+| Dependency path | Reported severity | Baseline | First fixed | Resolved |
+| --- | --- | --- | --- | --- |
+| `@hookform/resolvers → ajv → fast-uri` | Moderate | `3.1.8` | `3.1.9` | `3.1.9` |
+| `next` | Critical | `16.3.6` | `16.4.5` | `16.4.5` |
+| `next → sharp` | High | `0.35.4` | `0.35.5` | `0.35.6` |
+| `next → postcss → source-map-js` | High | `1.2.1` | `1.2.2` | `1.2.4` |
+| `zod` (also via `@hookform/resolvers`) | High | `3.25.76` | `4.6.6` | `4.6.7` |
+
+The manifest pins the fixed Next.js version and moves Zod to `^4.6.6` because the v3 line has no fixed version. The application does not directly import Zod. The installed resolver accepts Zod 4. Next.js brings the fixed sharp range, and the lockfile resolves the fast-uri and source-map-js patches within their existing ranges. A clean install and the unchanged `npm audit --omit=dev --audit-level=high` returned `found 0 vulnerabilities`.
+
 <!-- wave10iu:begin -->
 ## Wave 10I-U private collector tested; authority gate remains (2026-11-03)
 
