@@ -60,25 +60,21 @@ The five unit failure locations below are all in `tests/my-lockliel-platform.tes
 | Line 1714, member-generated text and JSON payloads are bounded in PostgreSQL | DAVID-GATED | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Array\.isArray\(body.answers\)/. Input:`. Main validates worksheet shape and size through a different handler, and the test also requires the course-engine migration absent from main. David must define the target database and migration scope. Finish not defined in the record. |
 | Line 2031, public Auth handoffs bind access and refresh tokens to the same user and pin trusted redirects | BUILD-NOW | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /LOCKLIEL_APP_ORIGIN=backendConfig\.origin/. Input:`. Main has a pinned literal origin, same-user token-pair validation and the related handoff/redirect safeguards. The first two assertions demand integrated configuration wiring absent from main. L4 owns a test-only correction verifying main's pinned origin and retaining the handoff/redirect assertions. Applying an L4 repair to main is David-gated. |
 | Line 2353, media progress interval evidence is bounded to the player contract | DAVID-GATED | `AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /coveredIntervals/. Input:`. The database bounds exist and the player still sends intervals under the legacy journey handler contract. David must define main's planned player/backend contract. Finish not defined in the record. |
-| Main production audit remediation | DAVID-GATED | The exact audit exits 1, with nine findings and zero npm-resolved fixes. David must define and authorize a main-targeted dependency replacement or upgrade validation scope. Finish not defined in the record. |
+| Main production audit remediation | DAVID-GATED | The exact audit exits 1 after a clean install, with five findings. The registry recommends a Zod major upgrade and a Next version outside the stated pin. David must define and authorize a main-targeted dependency upgrade and validation scope. Finish not defined in the record. |
 | PR #6 failing unit suite | BUILD-NOW | Round 1's audited branch recorded 2,851 total, 2,701 passed, 139 failed and 11 skipped. L3 owns reproducing and diagnosing each group and proving isolated corrections or recording the remainder. Application to the PR #6 source is David-gated. |
 | PR #6 certification remainder | DAVID-GATED | PR #6 verification requires ordered landing of reviewable repairs on its source, verified local build and unit, a green hosted closeout and fresh head-pinned certification. L2 and L3 own the permitted branch work. David owns the source-landing decision. |
 | PR #4 advancement | BUILD-NOW | L5 owns exact-head verification and the decision package, including reporting the outstanding isolated hosted acceptance and its blocker if it cannot run. Authorizing isolated hosted acceptance or deciding whether to merge or close the PR is David-gated. |
 
 ### Main production audit
 
-`npm audit --omit=dev --audit-level=high` exited 1 and reported `9 vulnerabilities (3 moderate, 5 high, 1 critical)`. The JSON output agrees with the summary and marks `fixAvailable: false` for every package below.
+After `npm ci` completed, `npm audit --omit=dev --audit-level=high` exited 1 and printed `5 vulnerabilities (1 moderate, 3 high, 1 critical)`. The JSON report independently returned the same five names. An earlier run while the install was incomplete printed `9 vulnerabilities (3 moderate, 5 high, 1 critical)` with no resolvable fixes and named four additional dependent packages: `@hookform/resolvers` (high), `ajv` (moderate), `ajv-formats` (moderate), and `postcss` (high). The clean install result governs this round's main state. Round 1's record confirms the old nine count. The cause of the difference between that historical audit and the current clean run is unverified.
 
-| npm finding | Severity | Audit node and dependency path | npm fixed-in version |
-| --- | --- | --- | --- |
-| `@hookform/resolvers` | high | `node_modules/@hookform/resolvers` via `ajv`, `ajv-formats`, and `zod` | No fix available |
-| `ajv` | moderate | `node_modules/ajv` via `fast-uri`, through `@hookform/resolvers` | No fix available |
-| `ajv-formats` | moderate | `node_modules/ajv-formats` via `ajv`, through `@hookform/resolvers` | No fix available |
-| `fast-uri` | moderate | `node_modules/fast-uri` through `ajv` and `@hookform/resolvers` | No fix available |
-| `next` | critical | `node_modules/next` direct plus findings inherited from `postcss` and `sharp` | No fix available |
-| `postcss` | high | `node_modules/postcss` through `next`, via `source-map-js` | No fix available |
-| `sharp` | high | `node_modules/next/node_modules/sharp` through `next` | No fix available |
-| `source-map-js` | high | `node_modules/source-map-js` through `postcss` and `next` | No fix available |
-| `zod` | high | `node_modules/zod` direct and through `@hookform/resolvers` | No fix available |
+| npm finding | Severity | Installed version and dependency path | First version outside advisory ranges | npm recommendation |
+| --- | --- | --- | --- | --- |
+| `fast-uri` | moderate | 3.1.8 through `@hookform/resolvers → ajv → fast-uri` | 3.1.9 | `npm audit fix` |
+| `next` | critical | 16.3.6 direct | 16.4.5 | `npm audit fix --force` would select 16.4.6 outside the pin |
+| `sharp` | high | 0.35.4 under `next → sharp` | 0.35.5 | `npm audit fix` |
+| `source-map-js` | high | 1.2.1 through `next → postcss → source-map-js` | 1.2.2 | `npm audit fix` |
+| `zod` | high | 3.25.76 direct and through `@hookform/resolvers` | 4.6.6 | `npm audit fix --force` would select 4.6.7, a major upgrade |
 
-GitHub Actions [run 46270008137](https://github.com/eaglevisiondigital/Lockliel/actions/runs/46270008137) for merged PR #7 shows `build` failed at `Production dependency audit` in job 141368566255, with Build, unit and typecheck skipped. Job 141368566527 shows SQL passed. Main and the PR #7 source head have identical lockfile blob `cc51a8d369220facdd365c7fb855409568a02486`. The failing current local audit independently confirms that the PR #7 failure still bears on main. The historical hosted report counted five findings and the current registry report counts nine.
+GitHub Actions [run 46270008137](https://github.com/eaglevisiondigital/Lockliel/actions/runs/46270008137) for merged PR #7 shows `build` failed at `Production dependency audit` in job 141368566255, with Build, unit and typecheck skipped. Job 141368566527 shows SQL passed. Main and the PR #7 source head have identical lockfile blob `cc51a8d369220facdd365c7fb855409568a02486`. The failing current local audit independently confirms that the PR #7 failure still bears on main. The current clean run matches the historical hosted report’s severity counts.
