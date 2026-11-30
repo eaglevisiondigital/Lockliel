@@ -3,6 +3,16 @@
 Inspection date: 2026-09-26 UTC. Repository and Supabase observations below are
 separate evidence sources. They are point-in-time findings, not a launch approval.
 
+## Wave 281 Round 10 PR #6 closeout (2026-11-30)
+
+PR #6 remains an open draft at `e93724814767dc8b59bcc6fa85f71cc9c251ef86`.
+Hosted run `46339199348` passed audit and the 38-page build, failed 140
+guarded units and exact-280 operational replay, and skipped typecheck.
+Fresh local checks passed audit, the 38-page build and typecheck. Guarded
+units reproduced 137 failures and SQL replay hit the operational guard
+after all 17 SQL files passed. Both approved repairs remain staged at the
+preview gate. [Round 10 closeout](docs/wave281-advance/round10-pr6-closeout.md)
+
 ## Wave 281 PR #6 CI closeout evidence (2026-11-30)
 
 PR #6 remains an open draft at `e93724814767dc8b59bcc6fa85f71cc9c251ef86`.
