@@ -3,6 +3,10 @@
 Inspection date: 2026-09-26 UTC. Repository and Supabase observations below are
 separate evidence sources. They are point-in-time findings, not a launch approval.
 
+## Round 6 draft PR evidence (2026-11-30)
+
+R6-L5 inspected main `c7883956`, PR #4 `fa294f7d` and PR #6 `e9372481`. Both PRs are open drafts. PR #4 is NOT SUPERSEDED and its isolated hosted preflight remains blocked before TLS or authentication. PR #6 is PARTIALLY CONTAINED and NOT CERTIFIED with six PASS, seven FAIL and one DAVID-DECISION. The two approved applications remain staged behind the Deploy Preview gate. The continuity records cover the PR #4 hosted retry, PR #6 closeout requirements and the exact David package. [PR #4 disposition](docs/wave281-advance/round6-pr4-hosted-acceptance.md) · [PR #6 checklist](docs/wave281-advance/round6-pr6-certification-and-decisions.md) · [David package](docs/wave281-advance/round6-david-package.md)
+
 ## Production migration baseline verified at 274 (2026-09-29)
 
 Completed the separately authorized direct-hotspot release from `ea1a31056813902e4cc2dc75b0773f58e4cf9508`. Bridge migration 273 and email migration 274 applied independently with passing intermediate/final checks. Production ledger is 274, pending count zero, canonical validated email CHECK active, all 56 public tables retain RLS, Security Advisor empty and health normal. Original 272 entries, security/catalog and protected content fingerprints are preserved. Only expected ledger additions and email constraint changed; no deployment, activation, signup test, push or main change. Both websites unchanged. See `docs/production-migration-release-274-2026-09-29.md` for timing, backup and evidence limits. Earlier 272/pending statements below are historical. Next proposed package: read-only Getting a Grip production-readiness inventory.
