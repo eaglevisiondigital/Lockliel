@@ -135,7 +135,7 @@ The inherited count remains **21 BUILD-NOW, 34 DAVID-GATED and 8 STALE**. The 34
 
 ### Separately authorized suppression push
 
-**BUILD-NOW, authorized and unexecuted.** R10-2 carried the following five-part item verbatim under Path I. David owns the exact answer. The engineer must verify the authorized control before an applicable source update. [R9-2 controlling item](https://github.com/eaglevisiondigital/Lockliel/blob/86ed4a6f3aad86a5bab7273e482d987eeee2dba2/docs/wave281-advance/round9-l2-suppression-identification.md#decidable-item)
+**Blocked on the named decidable item. The authorization remains standing and unexecuted.** R10-2 carried the following five-part item verbatim under Path I. David owns the exact answer. The engineer must verify the authorized control before an applicable source update. [R9-2 controlling item](https://github.com/eaglevisiondigital/Lockliel/blob/86ed4a6f3aad86a5bab7273e482d987eeee2dba2/docs/wave281-advance/round9-l2-suppression-identification.md#decidable-item)
 
 The controlling record names comparison commits `9d95ecf9`, `58494234`, `ade2ba1b`, `685e0dd4`, `6972d3d1` and `e9372481`. [R9-2 candidate table](https://github.com/eaglevisiondigital/Lockliel/blob/86ed4a6f3aad86a5bab7273e482d987eeee2dba2/docs/wave281-advance/round9-l2-suppression-identification.md#github-candidate-search)
 
