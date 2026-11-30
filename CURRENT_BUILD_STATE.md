@@ -1,5 +1,9 @@
 # Lockliel verified continuity baseline
 
+## Round 6 evidence establishment (2026-11-30)
+
+GitHub main is `c7883956`. PR #6 remains an open draft at `e9372481` with the dependency audit repair landed. Both ordered SQL and test/CI applications are prepared and held by the Deploy Preview gate. The published Round 5 checklist closed with 6 PASS, 7 FAIL and 1 DAVID-DECISION. The separately verified suppression commit described in the compressed finish remains an evidence gap. PR #4 remains an open draft at `fa294f7d` with protected hosted acceptance outstanding. LOCKLIEL remains NOT LAUNCHED and HELD. [Round 5 establishment](docs/wave281-advance/round6-round5-establishment.md) · [Working inventory](docs/wave281-advance/round6-working-inventory.md)
+
 Inspection date: 2026-09-26 UTC. Repository and Supabase observations below are
 separate evidence sources. They are point-in-time findings, not a launch approval.
 
