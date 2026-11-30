@@ -1,5 +1,17 @@
 # Lockliel verified continuity baseline
 
+## Round 11 PR #6 CI closeout (2026-11-30)
+
+PR #6 remains open draft at `e93724814767dc8b59bcc6fa85f71cc9c251ef86`.
+Hosted run `46339199348` passed the production audit and built 38/38 pages.
+SQL failed at the exact-280 readiness fixture after 17 SQL files passed.
+Hosted units finished 2700 passed, 140 failed and 11 skipped. Hosted typecheck
+was skipped. Fresh local build, audit and typecheck passed, units finished
+2703 passed, 137 failed and 11 skipped, and SQL reproduced the checkpoint
+failure. Both approved repairs remain staged pending verification of permitted preview prevention.
+This is repository verification. LOCKLIEL remains held and unlaunched.
+[CI closeout and working inventory](docs/wave281-advance/round11-pr6-closeout.md)
+
 Inspection date: 2026-09-26 UTC. Repository and Supabase observations below are
 separate evidence sources. They are point-in-time findings, not a launch approval.
 
