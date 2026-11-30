@@ -3,6 +3,10 @@
 Inspection date: 2026-09-26 UTC. Repository and Supabase observations below are
 separate evidence sources. They are point-in-time findings, not a launch approval.
 
+## Round 4 Wave 281 SQL and CI verification
+
+PR #6 remains at `e93724814767dc8b59bcc6fa85f71cc9c251ef86`. Hosted run `46339199348` passed the audit and build, failed the guarded unit suite and SQL replay, and skipped typecheck. Fresh local checks passed build and typecheck and reproduced the SQL error and 137 unit failures. The prepared SQL replay passed both operational fixtures at the exact migration-280 checkpoint and all 17 SQL test files after replaying 281 migrations. The source applications remain held pending a verified way to prevent another PR Deploy Preview. See [Round 4 replay and CI evidence](docs/coordination/round4-l3-wave281-verification.md). Wave 281 on the PR #6 line stands NOT CERTIFIED.
+
 ## Production migration baseline verified at 274 (2026-09-29)
 
 Completed the separately authorized direct-hotspot release from `ea1a31056813902e4cc2dc75b0773f58e4cf9508`. Bridge migration 273 and email migration 274 applied independently with passing intermediate/final checks. Production ledger is 274, pending count zero, canonical validated email CHECK active, all 56 public tables retain RLS, Security Advisor empty and health normal. Original 272 entries, security/catalog and protected content fingerprints are preserved. Only expected ledger additions and email constraint changed; no deployment, activation, signup test, push or main change. Both websites unchanged. See `docs/production-migration-release-274-2026-09-29.md` for timing, backup and evidence limits. Earlier 272/pending statements below are historical. Next proposed package: read-only Getting a Grip production-readiness inventory.
