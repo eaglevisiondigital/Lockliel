@@ -3,6 +3,16 @@
 Inspection date: 2026-09-26 UTC. Repository and Supabase observations below are
 separate evidence sources. They are point-in-time findings, not a launch approval.
 
+## Round 10 David decision package (2026-11-30)
+
+The [Round 10 decision package](docs/wave281-advance/round10-david-package.md)
+reconciles eight sections and all 34 issued inventory rows against Round 9.
+The separate suppression push authorization stands unexecuted and the
+single identification item carries verbatim. The second push remains a
+named record gap. PR #6 and PR #4 remain open drafts at `e9372481` and
+`fa294f7d`. GitHub confirms all five proposed deletion refs remain.
+LOCKLIEL remains held and unlaunched.
+
 ## Round 9 David decision package (2026-11-30)
 
 The [Round 9 decision package](docs/wave281-advance/round9-david-package.md)
