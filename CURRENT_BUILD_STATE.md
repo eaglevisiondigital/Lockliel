@@ -3,6 +3,10 @@
 Inspection date: 2026-09-26 UTC. Repository and Supabase observations below are
 separate evidence sources. They are point-in-time findings, not a launch approval.
 
+## Wave 281 Round 4 record and working inventory (2026-11-29 CST)
+
+GitHub main remains at `c7883956`. PR #6 remains open draft at audit-only `e9372481`. Hosted run `46339199348` passed its audit and build, failed guarded units and SQL, and skipped typecheck. The ordered SQL and test/CI applications remain held pending an authorized, verified way to suppress automatic PR previews. Round 4 recovered the public Round 3 records, owner package and inventory. See [Round 4 establishment](docs/wave281-advance/round4-round3-establishment.md) and [working inventory](docs/wave281-advance/round4-working-inventory.md).
+
 ## Production migration baseline verified at 274 (2026-09-29)
 
 Completed the separately authorized direct-hotspot release from `ea1a31056813902e4cc2dc75b0773f58e4cf9508`. Bridge migration 273 and email migration 274 applied independently with passing intermediate/final checks. Production ledger is 274, pending count zero, canonical validated email CHECK active, all 56 public tables retain RLS, Security Advisor empty and health normal. Original 272 entries, security/catalog and protected content fingerprints are preserved. Only expected ledger additions and email constraint changed; no deployment, activation, signup test, push or main change. Both websites unchanged. See `docs/production-migration-release-274-2026-09-29.md` for timing, backup and evidence limits. Earlier 272/pending statements below are historical. Next proposed package: read-only Getting a Grip production-readiness inventory.
