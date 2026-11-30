@@ -1,3 +1,13 @@
+## Round 3 Wave 281 SQL and unit checkpoint (2026-11-30)
+
+GitHub readback verified the approved audit repair `e9372481` on PR #6.
+Its hosted run passed audit and build and failed the unit and SQL stages.
+The SQL and test/CI repairs pass together in isolated validation: 281
+migrations, 17 SQL files, 2,851 unit tests with 2,840 passed and 11 skipped,
+and successful build and typecheck. Applying the remaining approved repairs
+requires a verified Deploy Preview guard. Hosted closeout remains pending.
+[Round 3 verification](docs/coordination/round3-l3-wave281-verification.md).
+
 ## Integrated Wave 281 SQL replay repair (2026-11-29)
 
 PR #6 head `2e328aea384cf14e11e4b865f0d1111a5ccd88c9` reproduced
