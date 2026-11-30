@@ -741,3 +741,14 @@ Local dependency/build artifacts were excluded through `.git/info/exclude`
 (`node_modules`, `.next`, `out`, `next-env.d.ts`, `tsconfig.tsbuildinfo`); no tracked
 ignore file or application configuration was changed. No secrets were included
 in the five new documents.
+
+## Round 12 PR #6 verification
+
+PR #6 remains open draft at `e93724814767dc8b59bcc6fa85f71cc9c251ef86`.
+GitHub run `46339199348` and the fresh local checks agree on zero production
+audit findings, 38/38 generated pages and the exact-280 readiness failure after
+17 passing SQL files. Hosted guarded units had 140 failures, local guarded units
+had 137, and local typecheck passed. The two approved repairs remain held at the
+preview gate. The staged SQL replay passed. LOCKLIEL remains HELD / NOT LAUNCHED.
+[CI evidence](docs/wave281-advance/round12-pr6-closeout.md) ·
+[Working inventory](docs/wave281-advance/round12-working-inventory.md)
