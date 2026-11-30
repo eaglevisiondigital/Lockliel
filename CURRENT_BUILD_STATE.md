@@ -3,6 +3,16 @@
 Inspection date: 2026-09-26 UTC. Repository and Supabase observations below are
 separate evidence sources. They are point-in-time findings, not a launch approval.
 
+## Round 11 David decision package (2026-11-30)
+
+The [Round 11 decision package](docs/wave281-advance/round11-david-package.md)
+retains all 34 issued inventory rows and records their current states. The
+authorized suppression push remains blocked on the original R5-L5 verification
+record. The second push remains a named record gap and the distinct D1 decision
+remains open. PR #6 and PR #4 are open drafts at `e9372481` and `fa294f7d`.
+GitHub still advertises all five proposed deletion refs. LOCKLIEL remains held
+and unlaunched.
+
 ## Production migration baseline verified at 274 (2026-09-29)
 
 Completed the separately authorized direct-hotspot release from `ea1a31056813902e4cc2dc75b0773f58e4cf9508`. Bridge migration 273 and email migration 274 applied independently with passing intermediate/final checks. Production ledger is 274, pending count zero, canonical validated email CHECK active, all 56 public tables retain RLS, Security Advisor empty and health normal. Original 272 entries, security/catalog and protected content fingerprints are preserved. Only expected ledger additions and email constraint changed; no deployment, activation, signup test, push or main change. Both websites unchanged. See `docs/production-migration-release-274-2026-09-29.md` for timing, backup and evidence limits. Earlier 272/pending statements below are historical. Next proposed package: read-only Getting a Grip production-readiness inventory.
