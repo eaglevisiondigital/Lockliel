@@ -1,4 +1,8 @@
 
+## D33 public discovery draft
+
+The Next.js export serves `/topics`, `/topics/:topic`, `/faith-boost`, `/resources/:slug`, and `/discipleship`. `lib/public-discovery.mjs` supplies the six-resource catalog, deterministic topic matches, and identity rotation. Routes are generated from the catalog and use the existing public home and brand. Share Hope derives its URL from the current origin and the page’s fixed route, with clipboard and Web Share support in the browser.
+
 <!-- wave10iu:begin -->
 ## Wave 10I-U private collector tested; authority gate remains (2026-11-03)
 

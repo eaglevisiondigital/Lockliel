@@ -1,4 +1,8 @@
 
+## D33 public discovery draft
+
+The discovery route group is static and uses public catalog data. The topic finder, milestone links, copying, and native share code perform no application tracking or persistence. Share links carry the public route without query parameters or fragments. The detail page displays a notice before it loads a YouTube privacy-enhanced embed in response to an explicit action. YouTube handles playback under its own data practices. Recipient-open receipts require a reviewed consent and sender binding before implementation.
+
 <!-- wave10iu:begin -->
 ## Wave 10I-U private collector tested; authority gate remains (2026-11-03)
 

@@ -1,3 +1,7 @@
+## D33 public discovery draft
+
+The public home links to a topic finder, the five Faith Boost videos, the existing vision, and an optional discipleship path. The static discovery catalog has six resources, including the salvation video that leads to the five identity milestones. Resource routes and clean share links open without an account. See the draft review for implementation gaps and verification status.
+
 ## Master experience design intake (2026-11-03)
 
 [Master design readiness](docs/master-experience/FIRST_OWNER_REVIEW_READINESS.md) records three actual independent local agents: brand provenance, 37-feature/35-requirement traceability and accessibility/privacy review. New owner palette/fonts/four-part mission govern new mockups only; existing application and assets remain preserved. The named 120-target register and five canonical journey definitions are missing, so no replacement targets or final mockups were invented. Exact open-right logo authority, brand guide and photo rights remain unresolved. All37 feature statuses remain unchanged. No production, Auth, database, migration, deployment, push or merge; J CONSUMED, reservation UNUSED. Public website content and a focused Drive metadata search were read only. Full deliverable awaits the specified references, not broader provider engineering.
