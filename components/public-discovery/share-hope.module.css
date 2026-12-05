@@ -1,0 +1,139 @@
+.bar {
+  flex: 0 0 auto;
+}
+
+.trigger,
+.secondary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.trigger {
+  color: white;
+  background: #0866b2;
+}
+
+.trigger:hover {
+  background: #07528d;
+}
+
+.secondary {
+  color: var(--navy, #031428);
+  background: white;
+  border-color: #788797;
+}
+
+.secondary:hover {
+  background: #edf5fb;
+}
+
+.trigger:focus-visible,
+.secondary:focus-visible,
+.linkInput:focus-visible {
+  outline: 2px solid #0866b2;
+  outline-offset: 3px;
+}
+
+.bar > .trigger:focus-visible {
+  box-shadow: 0 0 0 4px white;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(31rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1rem, 5vw, 2rem);
+  border: 1px solid #d2dce7;
+  border-radius: 1.25rem;
+  background: white;
+  color: var(--ink, #0b1624);
+  box-shadow: 0 1.5rem 4rem rgb(3 20 40 / 24%);
+}
+
+.dialog::backdrop {
+  background: rgb(3 20 40 / 70%);
+}
+
+.dialogHeading,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+
+.dialogHeading {
+  justify-content: space-between;
+}
+
+.dialogHeading h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.resource {
+  margin: .5rem 0 1.25rem;
+  line-height: 1.5;
+}
+
+.label {
+  display: block;
+  margin-bottom: .4rem;
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.linkInput {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .55rem .75rem;
+  border: 1px solid #788797;
+  border-radius: .5rem;
+  background: #f7fafd;
+  font-size: 1rem;
+}
+
+.actions {
+  margin-top: 1rem;
+}
+
+.status {
+  min-height: 1.25em;
+  margin: .65rem 0 0;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 767px) {
+  .bar {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: center;
+    padding: .6rem max(1rem, env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    border-top: 1px solid #d2dce7;
+    background: white;
+    box-shadow: 0 -.35rem 1.5rem rgb(3 20 40 / 10%);
+  }
+
+  .bar > .trigger {
+    width: min(100%, 30rem);
+  }
+}

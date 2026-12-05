@@ -1,5 +1,15 @@
 import FaithBoostSection from "@/components/faith-boost-section";
 import Founders50Invitation from "@/components/founders50-invitation";
+import { ArrowRight, BookOpen, CirclePlay, Compass } from "lucide-react";
+import Link from "next/link";
+import { PublicDiscoveryHeader } from "@/components/public-discovery/public-discovery-header";
+import discoveryStyles from "@/components/public-discovery/public-discovery.module.css";
+
+const discoveryDoors = [
+  { title: "Find Help by Topic", href: "/topics", Icon: Compass },
+  { title: "Watch a Faith Boost", href: "/faith-boost", Icon: CirclePlay },
+  { title: "Learn Who We Are", href: "#vision", Icon: BookOpen },
+];
 
 const visionSteps = [
   {
@@ -60,23 +70,9 @@ const videos = [
 
 export default function Home() {
   return (
-    <main>
-      <header className="site-header">
-        <a className="brand" href="#top" aria-label="Lockliel home">
-          <img src="/lockliel-mark.png" alt="" />
-          <span>Lockliel</span>
-        </a>
-        <nav aria-label="Primary navigation">
-          <a href="#vision">The Vision</a>
-          <a href="#videos">Videos</a>
-          <a href="#faith-boost">Faith Boost</a>
-          <a href="/founders-50">Founders 50</a>
-          <a href="/my-lockliel">My Lockliel</a>
-          <a href="#partner">Partnership</a>
-        </nav>
-        <a className="header-cta" href="#partner">Sow Into the Vision</a>
-      </header>
-
+    <div className={discoveryStyles.frame}>
+      <PublicDiscoveryHeader path="/" title="Lockliel" home />
+      <main className={discoveryStyles.homeMain} id="main-content" tabIndex={-1}>
       <section className="hero" id="top">
         <div className="hero-image" aria-hidden="true" />
         <div className="hero-overlay" />
@@ -88,12 +84,18 @@ export default function Home() {
             and connection tools into the hands of believers—mobilizing the
             Church for the harvest like never before.
           </p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="#videos">
-              <span className="play-icon">▶</span> Watch the Vision
-            </a>
-            <a className="button button-ghost" href="#partner">Help Build It</a>
+          <div className={discoveryStyles.doors}>
+            {discoveryDoors.map(({ title, href, Icon }) => (
+              <Link className={discoveryStyles.door} key={href} href={href} prefetch={false}>
+                <Icon aria-hidden="true" size={21} />
+                <span>{title}</span>
+                <ArrowRight aria-hidden="true" size={17} />
+              </Link>
+            ))}
           </div>
+          <Link className={discoveryStyles.guided} href="/discipleship" prefetch={false}>
+            Follow the guided path <ArrowRight aria-hidden="true" size={16} />
+          </Link>
           <div className="hero-rail" aria-label="Lockliel mission framework">
             {["Reach", "Teach", "Train", "Disciple"].map((step, index) => (
               <div key={step}>
@@ -675,6 +677,7 @@ export default function Home() {
           <span>We love you. God loves you. The best is yet to come.</span>
         </div>
       </footer>
-    </main>
+      </main>
+    </div>
   );
 }
