@@ -1,3 +1,4 @@
+import Script from "next/script";
 import FaithBoostSection from "@/components/faith-boost-section";
 import Founders50Invitation from "@/components/founders50-invitation";
 
@@ -527,10 +528,10 @@ export default function Home() {
             <a className="broadcast-chip" href="#faith-boost"><span>7×</span><strong>Faith Boost</strong><small>Daily · 7 PM CT</small></a>
           </div>
           <div className="launch-date">
-            <span>Next milestone</span>
-            <strong>Mid-September</strong>
-            <small>Secure one-time and recurring giving opportunities go live again.</small>
-            <i>Help us build faster ↗</i>
+            <span>Giving update</span>
+            <strong>Giving is live now</strong>
+            <small>Secure one-time and monthly giving is open.</small>
+            <i><a href="#partner">Go to the partnership form ↗</a></i>
           </div>
         </div>
       </section>
@@ -560,7 +561,7 @@ export default function Home() {
             </div>
             <div className="giving-status">
               <span className="status-dot" />
-              <p><strong>Secure giving links return mid-September.</strong><br />One-time and recurring giving will both be available.</p>
+              <p><strong>Secure giving is open now.</strong><br />One-time and monthly giving are both available.</p>
             </div>
             <form
               className="notify-form"
@@ -575,8 +576,8 @@ export default function Home() {
                 <label>Do not fill this out <input name="bot-field" tabIndex={-1} autoComplete="off" /></label>
               </p>
               <div className="form-heading">
-                <strong>Be the first to know</strong>
-                <span>We’ll send you the giving link when it goes live.</span>
+                <strong>Become a Partner in the Harvest</strong>
+                <span>Join us today with a one-time or monthly gift.</span>
               </div>
               <label className="full-field">
                 <span>Name</span>
@@ -614,9 +615,41 @@ export default function Home() {
                 </div>
               </fieldset>
               <button className="button button-primary giving-button full-field" type="submit">
-                Notify Me When Giving Opens <span>↗</span>
+                Continue to Give <span>↗</span>
               </button>
             </form>
+            <Script id="lockliel-giving-connect">{`(() => {
+  const form = document.forms.namedItem("lockliel-interest");
+  if (!form) return;
+
+  let submitting = false;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+
+    const data = new FormData(form);
+    const checkout = data.get("pledge-frequency") === "One time"
+      ? "https://square.link/u/vOMMbo9e"
+      : "https://square.link/u/wuldOdRN";
+    const button = form.querySelector('button[type="submit"]');
+    submitting = true;
+    button.disabled = true;
+
+    try {
+      const response = await fetch(form.action, {
+        method: form.method,
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(data),
+      });
+      if (!response.ok) throw new Error("Intake submission failed");
+      window.location.assign(checkout);
+    } catch {
+      submitting = false;
+      button.disabled = false;
+      window.alert("We couldn’t submit your partnership information. Please try again.");
+    }
+  });
+})();`}</Script>
             <p className="giving-footnote">No phone number required. We’ll only use this information for Lockliel updates.</p>
           </div>
         </div>
