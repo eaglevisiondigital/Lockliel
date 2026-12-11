@@ -650,6 +650,7 @@ export default function Home() {
     }
   });
 })();`}</Script>
+            <p className="giving-footnote">All gifts are tax-deductible.</p>
             <p className="giving-footnote">No phone number required. We’ll only use this information for Lockliel updates.</p>
           </div>
         </div>
