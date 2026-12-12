@@ -587,6 +587,10 @@ export default function Home() {
                 <span>Email address</span>
                 <input type="email" name="email" placeholder="you@example.com" autoComplete="email" required />
               </label>
+              <label className="full-field">
+                <span>Phone <span style={{ marginLeft: 7, padding: "5px 8px", borderRadius: 999, background: "#d6edff", color: "#0879cf", fontSize: 8, letterSpacing: ".12em" }}>(optional)</span></span>
+                <input type="tel" name="phone" autoComplete="tel" />
+              </label>
               <label>
                 <span>City</span>
                 <input type="text" name="city" placeholder="Your city" autoComplete="address-level2" required />
