@@ -1,0 +1,121 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  --ink: #152e38;
+  --teal: #18554e;
+  --gold: #a37738;
+  --cream: #f7f6f1;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --sans: 'DM Sans', Arial, sans-serif;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--cream);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+body:has(dialog[open]) { overflow: hidden; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+button, select { font: inherit; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+.loading { margin: 15vh auto; text-align: center; }
+.shell { width: min(1280px, 91%); margin-inline: auto; }
+.mast { border-bottom: 1px solid #dedfd7; background: #fffefa; }
+.mast-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.mast nav, .mast a, .brand, .viewer, .jumps, .jumps a, .jumps label, .back {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.brand { font-weight: 800; font-size: 23px; letter-spacing: -.05em; }
+.brand span {
+  background-size: 130%;
+  background-position: 60% center;
+  width: 35px;
+  height: 35px;
+}
+.brand small {
+  margin-left: 7px;
+  border-left: 1px solid #dad8cb;
+  padding: 3px 0 3px 14px;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  color: #896331;
+  font: 700 10px var(--sans);
+}
+.mast nav { gap: 32px; }
+.mast a {
+  color: #54605f;
+  height: 72px;
+  border-block: 3px solid transparent;
+  padding: 0 6px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.mast a[aria-current] { color: var(--teal); border-bottom-color: var(--teal); }
+.mast a:hover, .jumps a:hover { color: var(--gold); }
+.viewer, .jumps label {
+  position: relative;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 99px;
+  justify-self: end;
+}
+.viewer:focus-within, .jumps label:focus-within { outline: 2px solid var(--teal); outline-offset: 3px; }
+.viewer select, .jumps select { opacity: 0; position: absolute; inset: 0; height: 100%; width: 100%; }
+.title-row { display: flex; align-items: center; justify-content: space-between; margin: 30px 0 22px; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; font: 550 clamp(32px, 3.15vw, 44px)/1.15 var(--serif); letter-spacing: -.044em; }
+.jumps { color: var(--teal); gap: 20px; font-size: 14px; font-weight: 550; }
+.jumps a { min-height: 38px; }
+.jumps a svg { color: var(--gold); }
+.jumps label { padding: 0 14px; border: 1px solid #c6d0c8; }
+.jumps label:hover { background: #f0f1e9; }
+#notes { height: 100%; min-width: 0; }
+#bible { padding: 0 0 36px; scroll-margin: 16px; }
+.reading {
+  background: var(--cream);
+  color: var(--ink);
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  border: 0;
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 32px);
+  overscroll-behavior: contain;
+}
+.reading::backdrop { background: #051316cc; }
+.back {
+  color: var(--teal);
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  padding: 10px 0;
+  margin: 0 0 14px;
+}
+@media (max-width: 760px) {
+  .brand { font-size: 20px; gap: 5px; }
+  .brand small { margin-left: 4px; padding-left: 9px; font-size: 9px; }
+  .mast-row { grid-template-columns: 1fr auto; padding-top: 10px; }
+  .mast nav { grid-row: 2; grid-column: 1 / -1; justify-content: center; gap: 16px; }
+  .mast a { height: 50px; padding-inline: 14px; font-size: 14px; }
+  .title-row { margin: 20px 0 14px; gap: 6px; }
+  .jumps { width: 100%; justify-content: space-between; gap: 5px; }
+  .jumps label { font-size: 13px; min-height: 36px; }
+}
+@media (max-width: 375px) {
+  .viewer, .jumps { font-size: 13px; gap: 4px; }
+  .brand small { font-size: 8px; letter-spacing: .08em; }
+  .jumps label { padding: 0 10px; gap: 4px; }
+}

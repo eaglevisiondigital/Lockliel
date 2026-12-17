@@ -7,6 +7,8 @@
   },
   "scripts": {
     "install:ci": "npm ci",
+    "build:watch": "vite build preview/watch --config preview/watch/vite.config.mjs",
+    "dev:watch": "vite preview preview/watch --config preview/watch/vite.config.mjs --host 127.0.0.1 --port 4173 --strictPort",
     "dev": "next dev --webpack",
     "build": "next build --webpack && node scripts/isolate-preview-forms.mjs",
     "test": "npm run build && npm run test:unit",
@@ -48,6 +50,8 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/source-serif-4": "5.3.2",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",
@@ -57,6 +61,7 @@
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.2.6",
+    "kjv": "1.0.0",
     "react-server-dom-webpack": "19.2.6",
     "tailwindcss": "4.2.1",
     "tw-animate-css": "^1.4.0",

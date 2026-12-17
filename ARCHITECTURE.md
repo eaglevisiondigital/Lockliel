@@ -231,3 +231,11 @@ Netlify, Sites, Edge Function, seed, role or Vault deployment is combined with i
 Existing production email semantics are valid; canonical `[.]` provides convergence
 with immutable repository replay history. Follow the production migration runbook
 for the independent authorization/recovery/MFA gates. No live release occurred.
+
+## Static preview boundary
+
+`preview/watch` has a separate Vite entry. The default Next export contains
+neither its route nor its media. Only the Netlify deploy-preview command adds
+`out/watch`. The preview reads a local KJV index and per-cut JSON and renders
+from the media clock. Synthetic viewer notes use local storage. There is no
+account, API or database integration. Existing edge and backend guards apply.
