@@ -10,7 +10,7 @@ The local target is `dist/watch`. The deploy-preview build explicitly selects
 Both two-minute MP4s use a generated still of a fictional presenter and
 synthesized readings. Each file has its own narration timing. The teaching
 also has WebVTT captions. The 1769 KJV comes from the pinned `kjv` package's
-public-domain JSON data only. The preview removes the paragraph and italic
+public-domain JSON data only. The preview removes the paragraph and italics
 markup and preserves verse wording. The index checks 66 books, 1,189 chapters
 and 31,102 verses. No external scripture service is used.
 
