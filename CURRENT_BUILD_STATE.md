@@ -741,3 +741,13 @@ Local dependency/build artifacts were excluded through `.git/info/exclude`
 (`node_modules`, `.next`, `out`, `next-env.d.ts`, `tsconfig.tsbuildinfo`); no tracked
 ignore file or application configuration was changed. No secrets were included
 in the five new documents.
+
+## Isolated media preview
+
+Base revision `8714ab4`. The independent static entry in `preview/watch` uses
+synthetic test media and local browser storage. No migration or backend change.
+Local checks covered the default export, separate preview build, TypeScript,
+targeted lint, guarded media tests, desktop and mobile Chromium, and disposable
+SQL replay. The same five platform assertions fail on the base revision and
+the preview branch. Speech recognition was simulated. External streaming was
+not exercised. See [preview checks](preview/watch/README.md).

@@ -1,0 +1,26 @@
+.teaching {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 2.5vw, 36px);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 2.13fr) minmax(270px, 1fr);
+  gap: clamp(18px, 1.8vw, 26px);
+}
+
+.notes {
+  /* Keep the height of the row governed by the 16:9 frame. */
+  contain: size;
+}
+
+@media (max-width: 900px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notes {
+    contain: none;
+  }
+}
