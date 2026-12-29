@@ -16,14 +16,14 @@ export default function ThankYouPage() {
         <p className="section-kicker light">You’re on the list</p>
         <h1>Thank you for standing with the vision.</h1>
         <p>
-          Your information has been received securely. We’ll keep you connected
-          and let you know when Lockliel’s giving opportunities go live.
+          We’ve received your contact information for Lockliel updates.
+          If you’d like to give, complete your gift at checkout on Square.
         </p>
         <div className="thank-you-actions">
           <a className="button button-primary" href="/">Return to Lockliel</a>
           <a className="button button-ghost" href="/#videos">Watch the Vision</a>
         </div>
-        <small>No phone number was collected. Your information will only be used for Lockliel updates.</small>
+        <small>Your phone number is optional. We’ll use your contact details only for Lockliel updates.</small>
       </section>
     </main>
   );
