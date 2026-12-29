@@ -1,37 +1,60 @@
 "use client";
+import {submitAdminForm} from "./submit-admin-form.mjs";
 import {useEffect,useMemo,useState} from "react";
 import {BookOpen,Gift,HeartHandshake,LockKeyhole} from "lucide-react";
 
 export default function FinanceAdminClient(){
  const [data,setData]=useState<any>(null),[error,setError]=useState(""),[message,setMessage]=useState(""),[working,setWorking]=useState(false);
- async function load(){
+ async function load(refresh=false){
    const r=await fetch("/api/lockliel/admin/finance",{cache:"no-store"});
-   const d=await r.json().catch(()=>({}));
-   if(r.status===403){setError("hidden");return;}
-   if(!r.ok){setError(d.error||"Unable to load finance administration.");return;}
+   const d=await r.json().catch(()=>null);
+   if(r.status===403){setError("hidden");return false;}
+   if(!r.ok||!d){
+     if(!refresh)setError(d?.error||"Unable to load finance administration.");
+     return false;
+   }
    setData(d);
+   return true;
  }
  useEffect(()=>{load();},[]);
- async function submitGift(e:React.FormEvent<HTMLFormElement>){
-   e.preventDefault();setWorking(true);setMessage("");
-   const f=new FormData(e.currentTarget);
-   const profileId=String(f.get("profileId")||"");
-   const selected=data.people.find((p:any)=>p.profile_id===profileId);
-   const r=await fetch("/api/lockliel/admin/finance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-     action:"recordGift",profileId:profileId||null,donorName:selected?.display_name||f.get("donorName"),donorEmail:selected?.email||f.get("donorEmail"),amount:f.get("amount"),designation:f.get("designation")||"general"
-   })});
-   const d=await r.json().catch(()=>({}));setWorking(false);
-   if(!r.ok){setMessage(d.error||"Unable to record gift.");return;}
-   setMessage("Gift recorded successfully.");e.currentTarget.reset();await load();
- }
- async function grant(e:React.FormEvent<HTMLFormElement>){
-   e.preventDefault();setWorking(true);setMessage("");
-   const f=new FormData(e.currentTarget);
-   const r=await fetch("/api/lockliel/admin/finance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"grantResource",profileId:f.get("profileId"),productId:f.get("productId")})});
-   const d=await r.json().catch(()=>({}));setWorking(false);
-   if(!r.ok){setMessage(r.status===409?"That member already has this manual resource grant.":d.error||"Unable to grant resource.");return;}
-   setMessage("Resource access granted.");e.currentTarget.reset();await load();
- }
+  function submitGift(e:React.FormEvent<HTMLFormElement>){
+    const f=new FormData(e.currentTarget);
+    const profileId=String(f.get("profileId")||"");
+    const selected=data.people.find((p:any)=>p.profile_id===profileId);
+    return submitAdminForm(e, {
+      setWorking, setMessage, load: () => load(true),
+      success: "Gift recorded successfully.",
+      failure: "Unable to record gift.",
+      send: () => fetch("/api/lockliel/admin/finance",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"recordGift",
+          profileId:profileId||null,
+          donorName:selected?.display_name||f.get("donorName"),
+          donorEmail:selected?.email||f.get("donorEmail"),
+          amount:f.get("amount"),
+          designation:f.get("designation")||"general"
+        })
+      }),
+    });
+  }
+  function grant(e:React.FormEvent<HTMLFormElement>){
+    const f=new FormData(e.currentTarget);
+    return submitAdminForm(e, {
+      setWorking, setMessage, load: () => load(true),
+      conflict: "That member already has this manual resource grant.",
+      success: "Resource access granted.",
+      failure: "Unable to grant resource.",
+      send: () => fetch("/api/lockliel/admin/finance",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"grantResource",profileId:f.get("profileId"),productId:f.get("productId")
+        })
+      }),
+    });
+  }
  const recent=useMemo(()=>data?.gifts||[],[data]);
  if(error==="hidden")return null;
  if(error)return <p className="ml-auth-message error">{error}</p>;

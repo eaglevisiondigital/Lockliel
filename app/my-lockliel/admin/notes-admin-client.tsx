@@ -1,4 +1,5 @@
 "use client";
+import {submitAdminForm} from "./submit-admin-form.mjs";
 import {useEffect,useMemo,useState} from "react";
 import {FileLock2,StickyNote} from "lucide-react";
 
@@ -11,34 +12,32 @@ export default function NotesAdminClient(){
 
   async function load(){
     const r=await fetch("/api/lockliel/admin/notes",{cache:"no-store"});
-    const d=await r.json().catch(()=>({}));
-    if(r.status===403){setHidden(true);return;}
-    if(r.ok)setData(d);
+    if(r.status===403){setHidden(true);return false;}
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d)return false;
+    setData(d);
+    return true;
   }
 
   useEffect(()=>{load();},[]);
 
-  async function submit(e:React.FormEvent<HTMLFormElement>){
-    e.preventDefault();
-    setWorking(true);
-    setMessage("");
+  function submit(e:React.FormEvent<HTMLFormElement>){
     const f=new FormData(e.currentTarget);
-    const r=await fetch("/api/lockliel/admin/notes",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        profileId:f.get("profileId"),
-        visibility:f.get("visibility"),
-        noteType:f.get("noteType"),
-        body:f.get("body")
-      })
+    return submitAdminForm(e, {
+      setWorking, setMessage, load,
+      success: "Private staff note saved.",
+      failure: "Unable to save note.",
+      send: () => fetch("/api/lockliel/admin/notes",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          profileId:f.get("profileId"),
+          visibility:f.get("visibility"),
+          noteType:f.get("noteType"),
+          body:f.get("body")
+        })
+      }),
     });
-    const d=await r.json().catch(()=>({}));
-    setWorking(false);
-    if(!r.ok){setMessage(d.error||"Unable to save note.");return;}
-    setMessage("Private staff note saved.");
-    e.currentTarget.reset();
-    await load();
   }
 
   const visibleNotes=useMemo(()=>{
