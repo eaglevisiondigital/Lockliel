@@ -656,3 +656,14 @@ footer { padding: 74px 0 26px; background: #020c17; color: white; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+.checkout-walk { position: relative; display: grid; gap: 14px; margin: 22px 0; }
+.checkout-walk h3 { font-size: 21px; letter-spacing: -.025em; }
+.checkout-walk p { font-size: 14px; line-height: 1.55; color: #405870; }
+.checkout-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,160px),1fr)); gap: 12px; }
+.checkout-links a { justify-content: center; min-height: 48px; padding: 14px; }
+.checkout-once { background: #eff6ff; border: 1px solid #9cbfe0; color: #0b4071; }
+.checkout-walk [role="note"] { border-left: 3px solid #0d6ea9; padding: 8px 14px; background: #f5f9fc; }
+.checkout-return { justify-self: start; color: #075985; text-decoration: underline; font-weight: 700; padding: 10px 0; }
+.checkout-walk a:focus-visible { outline: 3px solid #17578c; outline-offset: 3px; }
+.giving-panel .giving-footnote { font-size: 12px; color: #475b70; }

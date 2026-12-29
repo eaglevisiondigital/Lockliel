@@ -1,6 +1,13 @@
+import { ArrowUpRight } from "lucide-react";
 import Script from "next/script";
 import FaithBoostSection from "@/components/faith-boost-section";
 import Founders50Invitation from "@/components/founders50-invitation";
+
+// The preview uses the same payment destinations, without collecting contact details.
+const checkoutLinks = {
+  monthly: "https://square.link/u/wuldOdRN",
+  once: "https://square.link/u/vOMMbo9e",
+};
 
 const visionSteps = [
   {
@@ -60,6 +67,7 @@ const videos = [
 ];
 
 export default function Home() {
+  const preview = process.env.CONTEXT === "deploy-preview";
   return (
     <main>
       <section className="hero" id="top">
@@ -561,6 +569,22 @@ export default function Home() {
               <span className="status-dot" />
               <p><strong>Secure giving is open now.</strong><br />Monthly and one-time gifts are welcome.</p>
             </div>
+            {preview ? (
+              <section className="checkout-walk" aria-labelledby="checkout-heading">
+                <h3 id="checkout-heading">Choose how often to give</h3>
+                <p>Enter your own amount at Square. No contact details are collected on this preview.</p>
+                <div className="checkout-links">
+                  <a className="button button-primary" href={checkoutLinks.monthly} target="_blank" rel="noopener noreferrer">
+                    Monthly <ArrowUpRight aria-hidden="true" size={17}/>
+                  </a>
+                  <a className="button checkout-once" href={checkoutLinks.once} target="_blank" rel="noopener noreferrer">
+                    One time <ArrowUpRight aria-hidden="true" size={17}/>
+                  </a>
+                </div>
+                <p role="note"><strong>Preview only.</strong> Square opens in a new tab and accepts real payments. Stop before paying. Close the Square tab to return here.</p>
+                <a className="checkout-return" href="/thank-you">Return from Square</a>
+              </section>
+            ) : <>
             <form
               className="notify-form"
               name="lockliel-interest"
@@ -631,8 +655,8 @@ export default function Home() {
 
     const data = new FormData(form);
     const checkout = data.get("pledge-frequency") === "One time"
-      ? "https://square.link/u/vOMMbo9e"
-      : "https://square.link/u/wuldOdRN";
+      ? ${JSON.stringify(checkoutLinks.once)}
+      : ${JSON.stringify(checkoutLinks.monthly)};
     const button = form.querySelector('button[type="submit"]');
     submitting = true;
     button.disabled = true;
@@ -652,8 +676,10 @@ export default function Home() {
     }
   });
 })();`}</Script>
+            </>}
             <p className="giving-footnote">All gifts are tax-deductible.</p>
-            <p className="giving-footnote">No phone number required. We’ll only use this information for Lockliel updates.</p>
+            <p className="giving-footnote">Remnant Church LLC, DBA Lockliel</p>
+            {!preview && <p className="giving-footnote">No phone number required. We’ll only use this information for Lockliel updates.</p>}
           </div>
         </div>
       </section>

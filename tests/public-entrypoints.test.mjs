@@ -33,6 +33,22 @@ test('exported page copy, metadata and accessible labels follow the punctuation 
 
 test('the partner intake keeps optional details, a blank amount and monthly-first choices', async () => {
   const html = await exportedPage('index');
+  assert.match(html, /All gifts are tax-deductible/);
+  assert.match(html, /Remnant Church LLC, DBA Lockliel/);
+  if (process.env.CONTEXT === 'deploy-preview') {
+    const panel = html.match(/<section class="checkout-walk"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(panel);
+    assert.doesNotMatch(panel, /<(form|input)|\$[0-9]|amount=/i);
+    const links = [...panel.matchAll(/href="(https:\/\/square\.link[^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(links, ['https://square.link/u/wuldOdRN','https://square.link/u/vOMMbo9e']);
+    assert.ok(panel.indexOf('Monthly') < panel.indexOf('One time'));
+    assert.match(panel, /href="\/thank-you"/);
+    const returned = await exportedPage('thank-you');
+    assert.match(returned, /does not confirm a gift/);
+    assert.match(returned, /href="\/#partner"/);
+    return;
+  }
+  assert.doesNotMatch(html, /class="checkout-walk"/);
   const form = html.match(/<form\b[^>]*name="lockliel-interest"[^>]*>[\s\S]*?<\/form>/)?.[0];
   assert.ok(form);
   for (const name of ['phone', 'pledge-amount']) {
