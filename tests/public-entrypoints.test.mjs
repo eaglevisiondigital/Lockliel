@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
+import postcss from 'postcss';
 
 async function exportedPage(name) {
   const html = await readFile(`out/${name}.html`, 'utf8');
@@ -18,6 +19,28 @@ test('the exported primary navigation retains its member link and section target
     assert.ok(links.includes(target));
     assert.ok(html.includes(`id="${target.slice(1)}"`));
   }
+});
+
+test('home styles keep the navigation visible with usable phone targets', async () => {
+  const html = await exportedPage('index');
+  const styles = [...html.matchAll(/<link [^>]*rel="stylesheet"[^>]*href="(\/_next\/static\/[^"]+\.css)"/g)];
+  assert.ok(styles.length, 'Expected exported stylesheets');
+  const css = await Promise.all(styles.map(([, path]) => readFile('out' + path, 'utf8')));
+  const rules = new Map();
+  postcss.parse(css.join('\n')).walkAtRules('media', media => {
+    const width = media.params.match(/^\(max-width:\s*(\d+)px\)$/)?.[1];
+    if (!width) return;
+    media.walkRules(rule => {
+      if (!['.site-header nav', '.site-header nav a'].includes(rule.selector)) return;
+      rule.walkDecls(({prop, value}) => {
+        if (prop === 'display') assert.notEqual(value, 'none');
+        rules.set([width, rule.selector, prop].join(' '), value);
+      });
+    });
+  });
+  assert.equal(rules.get('900 .site-header nav display'), 'grid');
+  assert.equal(rules.get('900 .site-header nav a min-height'), '44px');
+  assert.match(rules.get('640 .site-header nav grid-template-columns'), /^repeat\(3,/);
 });
 
 test('exported page copy, metadata and accessible labels follow the punctuation rule', async () => {
