@@ -1,3 +1,4 @@
+import ScheduleEditor from "./schedule-editor";
 import Link from "next/link";
 import {ArrowLeft} from "lucide-react";
 import AdminClient from "./admin-client";
@@ -77,6 +78,7 @@ export default function Admin(){
       <ContentAdminClient/>
       <h2 className="ml-section-title">Share Library</h2>
       <ShareLibraryAdminClient/>
+      <ScheduleEditor/>
     </section>
 
     <section id="resources" className="ml-admin-section">

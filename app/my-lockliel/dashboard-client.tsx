@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MemberPlayer from "./member-player";
 import {
   BookOpen,
   HeartHandshake,
@@ -225,6 +226,7 @@ export default function MyLocklielDashboard(){
     </section>}
 
     <DashboardAttention/>
+    <MemberPlayer/>
 
     <NotificationsClient compact/>
 

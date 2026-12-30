@@ -1,6 +1,13 @@
+import { ArrowUpRight } from "lucide-react";
 import Script from "next/script";
 import FaithBoostSection from "@/components/faith-boost-section";
 import Founders50Invitation from "@/components/founders50-invitation";
+
+// The preview uses the same payment destinations, without collecting contact details.
+const checkoutLinks = {
+  monthly: "https://square.link/u/wuldOdRN",
+  once: "https://square.link/u/vOMMbo9e",
+};
 
 const visionSteps = [
   {
@@ -27,7 +34,7 @@ const visionSteps = [
   {
     number: "04",
     title: "Disciple",
-    tagline: "Help every new believer become rooted—and multiplying.",
+    tagline: "Help every new believer grow deep roots and make disciples.",
     copy: "Create engaging follow-up pathways that build faith, connection, spiritual strength, and lasting momentum.",
     image: "/home-small-group.png",
   },
@@ -44,15 +51,15 @@ const videos = [
   },
   {
     eyebrow: "15-minute raw vision",
-    title: "What Is Lockliel? — The Long-Form Vision",
-    description: "For those who want to take the time to truly hear the heart of Lockliel—what it is, what it will become, and the global assignment behind it.",
+    title: "What Is Lockliel? The Long-Form Vision",
+    description: "Hear the heart behind Lockliel, what it will become, and why its mission reaches around the world.",
     videoId: "d-T_sTTySxc",
     thumbnail: "/lockliel-long-form-vision-thumbnail.png",
   },
   {
     eyebrow: "Why partnership matters",
     title: "Counting the Cost of Taking the Gospel to the World",
-    description: "A candid look at the cost—and the eternal value—of building a tool to reach people worldwide.",
+    description: "A candid look at the cost and eternal value of building a tool to reach people worldwide.",
     videoId: "0dAYlwQ_-fU",
     thumbnail: "/lockliel-counting-cost-thumbnail.png",
     thumbnailType: "cost",
@@ -60,34 +67,34 @@ const videos = [
 ];
 
 export default function Home() {
+  const preview = process.env.CONTEXT === "deploy-preview";
   return (
     <main>
-      <header className="site-header">
-        <a className="brand" href="#top" aria-label="Lockliel home">
-          <img src="/lockliel-mark.png" alt="" />
-          <span>Lockliel</span>
-        </a>
-        <nav aria-label="Primary navigation">
-          <a href="#vision">The Vision</a>
-          <a href="#videos">Videos</a>
-          <a href="#faith-boost">Faith Boost</a>
-          <a href="/founders-50">Founders 50</a>
-          <a href="/my-lockliel">My Lockliel</a>
-          <a href="#partner">Partnership</a>
-        </nav>
-        <a className="header-cta" href="#partner">Sow Into the Vision</a>
-      </header>
-
       <section className="hero" id="top">
+        <header className="site-header">
+          <a className="brand" href="#top" aria-label="Lockliel home">
+            <img src="/lockliel-mark.png" alt="" />
+            <span>Lockliel</span>
+          </a>
+          <nav aria-label="Primary navigation">
+            <a href="#vision">The Vision</a>
+            <a href="#videos">Videos</a>
+            <a href="#faith-boost">Faith Boost</a>
+            <a href="/founders-50">Founders 50</a>
+            <a href="/my-lockliel">My Lockliel</a>
+            <a href="#partner">Partnership</a>
+          </nav>
+          <a className="header-cta" href="#partner">Sow Into the Vision</a>
+        </header>
         <div className="hero-image" aria-hidden="true" />
         <div className="hero-overlay" />
         <div className="hero-content page-shell">
           <p className="kicker"><span /> A global Christian technology platform</p>
           <h1>Equip the Church.<br /><em>Reach the world.</em></h1>
           <p className="hero-copy">
-            Lockliel is being built to put evangelism, follow-up, discipleship,
-            and connection tools into the hands of believers—mobilizing the
-            Church for the harvest like never before.
+            We’re building Lockliel to give believers tools for evangelism,
+            follow-up, discipleship, and connection. Together, we can mobilize
+            the Church for the harvest like never before.
           </p>
           <div className="hero-actions">
             <a className="button button-primary" href="#videos">
@@ -148,7 +155,7 @@ export default function Home() {
             <h2 id="harvest-numbers-title">More than <em>8.3 billion</em> people.<br />One global mission.</h2>
             <p>
               Approximately 2.5 billion people worldwide identify as Christian.
-              Roughly 5.8 billion do not. The need is enormous—and so is the
+              Roughly 5.8 billion do not. The need is enormous, and so is the
               opportunity before the Church.
             </p>
             <div className="world-counts" aria-label="Estimated worldwide religious identity">
@@ -206,8 +213,8 @@ export default function Home() {
           <p className="section-kicker">The Gospel belongs everywhere</p>
           <h2 id="everywhere-title">One believer. One conversation.<br /><em>One life changed.</em></h2>
           <p>
-            Lockliel is being designed for the moments where ministry actually
-            happens—in homes, neighborhoods, workplaces, marketplaces, and
+            We’re designing Lockliel for everyday ministry in homes,
+            neighborhoods, workplaces, marketplaces, and
             small groups all over the world.
           </p>
         </div>
@@ -242,11 +249,10 @@ export default function Home() {
               <h2 id="on-the-go-title">Equipping. Empowering.<br /><em>Mobilizing.</em></h2>
             </div>
             <div className="on-the-go-intro">
-              <strong>The Church—like never before.</strong>
+              <strong>The Church in action.</strong>
               <p>
-                Lockliel is being built to place powerful, biblically grounded
-                tools directly into the hands of everyday believers—making it
-                simpler to share hope, meet real needs, and begin Gospel conversations.
+                We’re building biblically grounded tools to help everyday believers
+                share hope, meet real needs, and begin Gospel conversations.
               </p>
             </div>
           </div>
@@ -275,7 +281,7 @@ export default function Home() {
               <div className="action-copy">
                 <span>Empower</span>
                 <h3>Share from anywhere.</h3>
-                <p>Send the right message from your phone—in a home, workplace, neighborhood, or wherever God opens a door.</p>
+                <p>Share a message from your phone at home, at work, or wherever God opens a door.</p>
               </div>
             </article>
 
@@ -474,7 +480,7 @@ export default function Home() {
                                 <small class="stat-label">Have led one person to Christ</small>
                               </span>
                             </span>
-                            <span class="discover">Discover what Lockliel is—and how we’re going to change that.</span>
+                            <span class="discover">Discover how Lockliel can help change that.</span>
                             <span class="play"><b>▶</b> Watch the short vision</span>
                           ` : video.thumbnailType === "cost" ? `
                             <span class="eyebrow">Why partnership matters</span>
@@ -530,7 +536,7 @@ export default function Home() {
           <div className="launch-date">
             <span>Giving update</span>
             <strong>Giving is live now</strong>
-            <small>Secure one-time and monthly giving is open.</small>
+            <small>Give securely each month or make a one-time gift.</small>
             <i><a href="#partner">Go to the partnership form ↗</a></i>
           </div>
         </div>
@@ -561,8 +567,24 @@ export default function Home() {
             </div>
             <div className="giving-status">
               <span className="status-dot" />
-              <p><strong>Secure giving is open now.</strong><br />One-time and monthly giving are both available.</p>
+              <p><strong>Secure giving is open now.</strong><br />Monthly and one-time gifts are welcome.</p>
             </div>
+            {preview ? (
+              <section className="checkout-walk" aria-labelledby="checkout-heading">
+                <h3 id="checkout-heading">Choose how often to give</h3>
+                <p>Enter your own amount at Square. No contact details are collected on this preview.</p>
+                <div className="checkout-links">
+                  <a className="button button-primary" href={checkoutLinks.monthly} target="_blank" rel="noopener noreferrer">
+                    Monthly <ArrowUpRight aria-hidden="true" size={17}/>
+                  </a>
+                  <a className="button checkout-once" href={checkoutLinks.once} target="_blank" rel="noopener noreferrer">
+                    One time <ArrowUpRight aria-hidden="true" size={17}/>
+                  </a>
+                </div>
+                <p role="note"><strong>Preview only.</strong> Square opens in a new tab and accepts real payments. Stop before paying. Close the Square tab to return here.</p>
+                <a className="checkout-return" href="/thank-you">Return from Square</a>
+              </section>
+            ) : <>
             <form
               className="notify-form"
               name="lockliel-interest"
@@ -577,7 +599,7 @@ export default function Home() {
               </p>
               <div className="form-heading">
                 <strong>Become a Partner in the Harvest</strong>
-                <span>Join us today with a one-time or monthly gift.</span>
+                <span>Join us today with a monthly or one-time gift.</span>
               </div>
               <label className="full-field">
                 <span>Name</span>
@@ -613,8 +635,8 @@ export default function Home() {
                   </label>
                   <div className="pledge-frequency" role="group" aria-label="Optional pledge frequency">
                     <span>Partnership</span>
-                    <label><input type="radio" name="pledge-frequency" value="One time" /> <b>One time</b></label>
                     <label><input type="radio" name="pledge-frequency" value="Monthly" /> <b>Monthly</b></label>
+                    <label><input type="radio" name="pledge-frequency" value="One time" /> <b>One time</b></label>
                   </div>
                 </div>
               </fieldset>
@@ -633,8 +655,8 @@ export default function Home() {
 
     const data = new FormData(form);
     const checkout = data.get("pledge-frequency") === "One time"
-      ? "https://square.link/u/vOMMbo9e"
-      : "https://square.link/u/wuldOdRN";
+      ? ${JSON.stringify(checkoutLinks.once)}
+      : ${JSON.stringify(checkoutLinks.monthly)};
     const button = form.querySelector('button[type="submit"]');
     submitting = true;
     button.disabled = true;
@@ -654,8 +676,10 @@ export default function Home() {
     }
   });
 })();`}</Script>
+            </>}
             <p className="giving-footnote">All gifts are tax-deductible.</p>
-            <p className="giving-footnote">No phone number required. We’ll only use this information for Lockliel updates.</p>
+            <p className="giving-footnote">Remnant Church LLC, DBA Lockliel</p>
+            {!preview && <p className="giving-footnote">No phone number required. We’ll only use this information for Lockliel updates.</p>}
           </div>
         </div>
       </section>
@@ -666,7 +690,7 @@ export default function Home() {
           <div className="social-copy">
             <p className="section-kicker light">The vision is moving</p>
             <h2 id="social-heading">Stay connected<br /><em>with us.</em></h2>
-            <p>Follow Lockliel on any—or all—of our social channels and stay close to every update, message, and milestone.</p>
+            <p>Follow Lockliel on your favorite social channels for updates, messages, and milestones.</p>
           </div>
           <nav className="social-icons" aria-label="Follow Lockliel on social media">
             <a href="https://www.facebook.com/lockliel" target="_blank" rel="noreferrer" aria-label="Follow Lockliel on Facebook" title="Facebook">

@@ -115,7 +115,7 @@ are for static review until an isolated backend is separately approved.
 
 ## Implemented application shape
 
-`package.json` uses Next.js 16.3.6, React 19.2.6 and TypeScript. `next.config.ts`
+`package.json` uses Next.js 16.5.3, React 19.2.6 and TypeScript. `next.config.ts`
 sets `output: "export"` and unoptimized images. `netlify.toml` builds with
 `npm run build`, publishes `out`, and bundles `netlify/functions` with esbuild.
 This is a static Next.js frontend with Netlify API functions, not a deployed

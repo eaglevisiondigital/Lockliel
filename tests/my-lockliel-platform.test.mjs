@@ -4,6 +4,7 @@ import fs from "node:fs";
 
 import {
   ACCESS_COOKIE,
+  LOCKLIEL_APP_ORIGIN,
   REFRESH_COOKIE,
   cookie,
   json,
@@ -76,11 +77,45 @@ test("private resource delivery checks member entitlement",()=>{
   assert.match(source,/storage\/v1\/object\/authenticated\/member-resources/);
 });
 
-test("lesson player sends samples instead of trusting browser percentages",()=>{
-  const source=fs.readFileSync("app/my-lockliel/journey/lesson/youtube-progress-player.tsx","utf8");
-  assert.match(source,/positionSeconds/);
-  assert.match(source,/sample\(false\)/);
-  assert.doesNotMatch(source,/percentWatched|coveredIntervals/);
+// Exercise the real handlers with a synthetic member and a closed HTTP fixture.
+// The suite's network guard remains active underneath this per-test mock.
+function memberPost(t,handler,endpoint,respond){
+  t.mock.method(globalThis,"fetch",async(url,init={})=>{
+    const target=new URL(url);
+    if(target.pathname==="/auth/v1/user")return Response.json({id:"member"});
+    if(target.pathname==="/rest/v1/rpc/lockliel_current_session_active")return Response.json(true);
+    return respond(target,init);
+  });
+  return body=>handler(new Request("https://example.invalid/api/lockliel/"+endpoint,{
+    method:"POST",headers:{cookie:ACCESS_COOKIE+"=fixture"},
+    body:JSON.stringify(body)
+  }),{deploy:{context:"production"}});
+}
+
+test("lesson player sends bounded viewing evidence to the journey endpoint",async t=>{
+  const player=fs.readFileSync("app/my-lockliel/journey/lesson/youtube-progress-player.tsx","utf8");
+  assert.match(player,/delta>0&&delta<15/);
+  assert.match(player,/lastPositionSeconds:current/);
+  assert.match(player,/coveredIntervals:merged/);
+
+  const {default:journey}=await import("../netlify/functions/lockliel-journey.mjs");
+  const writes=[];
+  const save=memberPost(t,journey,"journey",({pathname},init)=>{
+    assert.equal(pathname,"/rest/v1/media_progress");
+    assert.equal(init.method,"POST");
+    writes.push(JSON.parse(init.body));
+    return Response.json([]);
+  });
+  const intervals=Array.from({length:251},(_,i)=>[i*3,i*3+1]);
+  const body={assetId:"clip",profile_id:"other",lastPositionSeconds:12};
+  assert.equal((await save({...body,coveredIntervals:intervals})).status,200);
+  assert.equal((await save({...body,coveredIntervals:"invalid"})).status,200);
+  assert.equal(writes.length,2);
+  assert.equal(writes[0].profile_id,"member");
+  assert.equal(writes[0].asset_id,"clip");
+  assert.equal(writes[0].last_position_seconds,12);
+  assert.deepEqual(writes[0].covered_intervals,intervals.slice(0,250));
+  assert.deepEqual(writes[1].covered_intervals,[]);
 });
 
 
@@ -566,7 +601,7 @@ test("members can only change notification read state",()=>{
 });
 
 
-test("historical 280 My Five cap and system-owned grants remain preserved",()=>{
+test("My Five contact limits and column grants remain enforced",()=>{
   const migration=fs.readFileSync("supabase/migrations/20260925111601_lockliel_enforce_my_five_integrity.sql","utf8");
   assert.match(migration,/revoke insert, update on table public\.reach_contacts from authenticated/);
   assert.match(migration,/grant insert \([\s\S]*owner_id[\s\S]*display_name[\s\S]*private_notes[\s\S]*\) on table public\.reach_contacts to authenticated/);
@@ -577,15 +612,40 @@ test("historical 280 My Five cap and system-owned grants remain preserved",()=>{
   assert.match(migration,/My Five can contain no more than five active people/);
 });
 
-test("current My Five API removes the encouragement cap while preserving owner and revision checks",()=>{
-  const api=fs.readFileSync("netlify/functions/lockliel-connections.mjs","utf8");
+test("My Five enforces the active limit on new and reactivated contacts for the member",async t=>{
+  const {default:connections}=await import("../netlify/functions/lockliel-connections.mjs");
+  let activeCount=5;
+  const writes=[];
+  const post=memberPost(t,connections,"connections",({pathname,searchParams},init)=>{
+    if(pathname==="/rest/v1/feature_flags")return Response.json([]);
+    assert.equal(pathname,"/rest/v1/reach_contacts");
+    if(init.method==="POST"){
+      assert.equal(JSON.parse(init.body).owner_id,"member");
+      writes.push("add");
+      return Response.json([{id:"new"}]);
+    }
+    assert.equal(searchParams.get("owner_id"),"eq.member");
+    if(searchParams.has("id")){
+      assert.equal(searchParams.get("id"),"eq.contact");
+      if(init.method==="PATCH"){
+        assert.deepEqual(JSON.parse(init.body),{status:"praying"});
+        writes.push("reactivate");
+      }
+      return Response.json([{id:"contact",status:"paused"}]);
+    }
+    assert.equal(searchParams.get("status"),"in.(praying,invited,connected,growing)");
+    return Response.json(Array.from({length:activeCount},(_,id)=>({id})));
+  });
+  const add={action:"addReachContact",displayName:"Test",owner_id:"other"};
+  const reactivate={action:"updateReachContact",id:"contact",status:"praying",owner_id:"other"};
+  assert.equal((await post(add)).status,409);
+  assert.equal((await post(reactivate)).status,409);
+  assert.deepEqual(writes,[]);
+  activeCount=4;
+  assert.equal((await post(add)).status,200);
+  assert.equal((await post(reactivate)).status,200);
+  assert.deepEqual(writes,["add","reactivate"]);
   const client=fs.readFileSync("app/my-lockliel/connections/connections-client.tsx","utf8");
-  assert.doesNotMatch(api,/Pause or complete one before reactivating another|activeCount\s*>=\s*5/);
-  assert.match(api,/owner_id:uid/);
-  assert.match(api,/\&owner_id=eq\./);
-  assert.match(api,/\&updated_at=eq\./);
-  assert.match(api,/Relationship version unavailable/);
-  assert.match(api,/rows\[0\]\?\.owner_id!==uid/);
   assert.match(client,/Unable to update My Five/);
 });
 
@@ -1713,7 +1773,6 @@ test("fulfillment event actor identity is database-owned",()=>{
 
 test("member-generated text and JSON payloads are bounded in PostgreSQL",()=>{
   const migration=fs.readFileSync("supabase/migrations/20260925141105_lockliel_bound_member_generated_payloads.sql","utf8");
-  const journey=fs.readFileSync("netlify/functions/lockliel-journey.mjs","utf8");
 
   assert.match(migration,/connection_requests_message_length/);
   assert.match(migration,/char_length\(message\)<=5000/);
@@ -1725,8 +1784,28 @@ test("member-generated text and JSON payloads are bounded in PostgreSQL",()=>{
   assert.match(migration,/pg_column_size\(worksheet_answers\)<=65536/);
   assert.match(migration,/jsonb_typeof\(metadata\)='object'/);
   assert.match(migration,/pg_column_size\(metadata\)<=16384/);
-  assert.match(journey,/Array\.isArray\(body.answers\)/);
-  assert.match(fs.readFileSync('supabase/migrations/20260929215159_lockliel_course_engine_standard.sql','utf8'),/octet_length\(answers::text\)>60000/);
+});
+
+test("worksheet saves reject nonobjects and bound JSON in UTF-8 bytes before storage",async t=>{
+  const {default:journey}=await import("../netlify/functions/lockliel-journey.mjs");
+  const writes=[];
+  const post=memberPost(t,journey,"journey",({pathname},init)=>{
+    assert.equal(pathname,"/rest/v1/lesson_progress");
+    assert.equal(init.method,"POST");
+    writes.push(JSON.parse(init.body));
+    return Response.json([]);
+  });
+  const save=worksheetAnswers=>post({lessonId:"lesson",worksheetAnswers});
+  const exact={x:"é".repeat(29996)};
+  assert.equal(Buffer.byteLength(JSON.stringify(exact)),60000);
+  for(const invalid of [null,[],"text",42,{x:exact.x+"a"}]){
+    assert.equal((await save(invalid)).status,400);
+  }
+  assert.equal(writes.length,0);
+  assert.equal((await save(exact)).status,200);
+  assert.equal(writes.length,1);
+  assert.equal(writes[0].profile_id,"member");
+  assert.deepEqual(writes[0].worksheet_answers,exact);
 });
 
 
@@ -2028,6 +2107,30 @@ test("every Lockliel server route is authenticated unless explicitly public and 
 });
 
 
+test("signup and recovery keep their trusted redirects on another request host",async t=>{
+  const {default:signup}=await import("../netlify/functions/lockliel-signup.mjs");
+  const {default:recover}=await import("../netlify/functions/lockliel-recover.mjs");
+  const redirects=[];
+  t.mock.method(globalThis,"fetch",async url=>{
+    redirects.push(new URL(url).searchParams.get("redirect_to"));
+    return Response.json({});
+  });
+  const email="member@example.invalid";
+  for(const [handler,path,body] of [
+    [signup,"signup",{email,firstName:"Test",lastName:"Member",password:"synthetic"}],
+    [recover,"recover",{email}]
+  ]){
+    const request=new Request("https://example.invalid/api/lockliel-auth/"+path,{
+      method:"POST",body:JSON.stringify(body)
+    });
+    assert.equal((await handler(request,{deploy:{context:"production"}})).status,200);
+  }
+  assert.deepEqual(redirects,[
+    "https://lockliel.com/my-lockliel/sign-in?confirmed=1",
+    "https://lockliel.com/my-lockliel/reset-password"
+  ]);
+});
+
 test("public Auth handoffs bind access and refresh tokens to the same user and pin trusted redirects",()=>{
   const core=fs.readFileSync("netlify/lib/lockliel-core.mjs","utf8");
   const accept=fs.readFileSync("netlify/functions/lockliel-accept-session.mjs","utf8");
@@ -2036,8 +2139,7 @@ test("public Auth handoffs bind access and refresh tokens to the same user and p
   const recover=fs.readFileSync("netlify/functions/lockliel-recover.mjs","utf8");
   const referral=fs.readFileSync("netlify/functions/lockliel-referral-redirect.mjs","utf8");
 
-  assert.match(core,/LOCKLIEL_APP_ORIGIN=backendConfig\.origin/);
-  assert.match(fs.readFileSync('netlify/lib/backend-config.mjs','utf8'),/origin: 'https:\/\/lockliel\.com'/);
+  assert.equal(LOCKLIEL_APP_ORIGIN,"https://lockliel.com");
   assert.match(core,/function validatedTokenPair/);
   assert.match(core,/refreshSession\(refresh\)/);
   assert.match(core,/refreshedUser\.id!==accessUser\.id/);
@@ -2358,7 +2460,7 @@ test("media progress interval evidence is bounded to the player contract",()=>{
   assert.match(migration,/jsonb_array_length\(covered_intervals\)<=250/);
   assert.match(migration,/media_progress_covered_intervals_size/);
   assert.match(migration,/pg_column_size\(covered_intervals\)<=32768/);
-  assert.doesNotMatch(player,/coveredIntervals/);
+  assert.match(player,/return merged\.slice\(-250\)/);
 });
 
 test("integrity health includes financial and media-progress drift detection",()=>{

@@ -1,4 +1,5 @@
 "use client";
+import {submitAdminForm} from "./submit-admin-form.mjs";
 import {useEffect,useState} from "react";
 import {ChevronDown,ChevronUp,ShieldCheck} from "lucide-react";
 
@@ -11,33 +12,31 @@ export default function FounderReviewAdminClient(){
 
   async function load(){
     const r=await fetch("/api/lockliel/admin/founder-reviews",{cache:"no-store"});
-    const d=await r.json().catch(()=>({}));
-    if(r.status===403){setHidden(true);return;}
-    if(r.ok)setData(d);
+    if(r.status===403){setHidden(true);return false;}
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d)return false;
+    setData(d);
+    return true;
   }
 
   useEffect(()=>{load();},[]);
 
-  async function submit(e:React.FormEvent<HTMLFormElement>,applicationId:string){
-    e.preventDefault();
-    setWorking(applicationId);
-    setMessage("");
+  function submit(e:React.FormEvent<HTMLFormElement>,applicationId:string){
     const f=new FormData(e.currentTarget);
-    const r=await fetch("/api/lockliel/admin/founder-reviews",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        applicationId,
-        decision:f.get("decision"),
-        rationale:f.get("rationale")
-      })
+    return submitAdminForm(e, {
+      setWorking: busy => setWorking(busy ? applicationId : null), setMessage, load,
+      success: "Founder review saved.",
+      failure: "Unable to save review.",
+      send: () => fetch("/api/lockliel/admin/founder-reviews",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          applicationId,
+          decision:f.get("decision"),
+          rationale:f.get("rationale")
+        })
+      }),
     });
-    const d=await r.json().catch(()=>({}));
-    setWorking(null);
-    if(!r.ok){setMessage(d.error||"Unable to save review.");return;}
-    setMessage("Founder review saved.");
-    e.currentTarget.reset();
-    await load();
   }
 
   if(hidden)return null;

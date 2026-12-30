@@ -1,4 +1,5 @@
 "use client";
+import {submitAdminForm} from "./submit-admin-form.mjs";
 import {useEffect,useState} from "react";
 import {BookOpen,CheckCircle2,Circle,FileUp,PackageCheck} from "lucide-react";
 
@@ -10,26 +11,24 @@ export default function ProductsAdminClient(){
 
   async function load(){
     const r=await fetch("/api/lockliel/admin/products",{cache:"no-store"});
-    const d=await r.json().catch(()=>({}));
-    if(r.status===403){setHidden(true);return;}
-    if(r.ok)setData(d);
+    if(r.status===403){setHidden(true);return false;}
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d)return false;
+    setData(d);
+    return true;
   }
 
   useEffect(()=>{load();},[]);
 
-  async function upload(e:React.FormEvent<HTMLFormElement>){
-    e.preventDefault();
-    setWorking(true);
-    setMessage("");
+  function upload(e:React.FormEvent<HTMLFormElement>){
     const form=new FormData(e.currentTarget);
     form.set("action","uploadDigitalFile");
-    const r=await fetch("/api/lockliel/admin/products",{method:"POST",body:form});
-    const d=await r.json().catch(()=>({}));
-    setWorking(false);
-    if(!r.ok){setMessage(d.error||"Unable to upload digital resource.");return;}
-    setMessage("Protected PDF uploaded to Lockliel.");
-    e.currentTarget.reset();
-    await load();
+    return submitAdminForm(e, {
+      setWorking, setMessage, load,
+      success: "Protected PDF uploaded to Lockliel.",
+      failure: "Unable to upload digital resource.",
+      send: () => fetch("/api/lockliel/admin/products",{method:"POST",body:form}),
+    });
   }
 
   async function updateProduct(productId:string,status:string,price:string){

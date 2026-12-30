@@ -7,7 +7,7 @@ const title = "You Are Who God Says You Are | Free Faith Boost Resource | Lockli
 const description = "Discover 7 biblical truths that will change the way you see yourself. Get the free Faith Boost digital book from Lockliel.";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url },
-  openGraph: { type: "website", url, title, description, siteName: "Lockliel", images: [{ url: "https://lockliel.com/faith-boost-resource/cover.jpg", width: 1055, height: 1491, alt: "You Are Who God Says You Are — a free Faith Boost resource by David Fowler" }] },
+  openGraph: { type: "website", url, title, description, siteName: "Lockliel", images: [{ url: "https://lockliel.com/faith-boost-resource/cover.jpg", width: 1055, height: 1491, alt: "You Are Who God Says You Are, a free Faith Boost resource by David Fowler" }] },
   twitter: { card: "summary_large_image", title, description, images: ["https://lockliel.com/faith-boost-resource/cover.jpg"] },
 };
 const truths = [

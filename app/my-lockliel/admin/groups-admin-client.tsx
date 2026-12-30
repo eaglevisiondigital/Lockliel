@@ -1,12 +1,35 @@
 "use client";
+import {submitAdminForm} from "./submit-admin-form.mjs";
 import {useEffect,useMemo,useState} from "react";
 import {ArrowRightLeft,CalendarCheck2,MapPin,Plus,Sparkles,UserPlus,UsersRound} from "lucide-react";
 
 export default function GroupsAdminClient(){
  const [data,setData]=useState<any>(null),[hidden,setHidden]=useState(false),[message,setMessage]=useState(""),[working,setWorking]=useState(false),[transitionTargets,setTransitionTargets]=useState<Record<string,string>>({});
- async function load(){const r=await fetch("/api/lockliel/admin/groups",{cache:"no-store"});const d=await r.json().catch(()=>({}));if(r.status===403){setHidden(true);return;}if(r.ok)setData(d);}
+  async function load(){
+    const r=await fetch("/api/lockliel/admin/groups",{cache:"no-store"});
+    if(r.status===403){setHidden(true);return false;}
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d)return false;
+    setData(d);
+    return true;
+  }
  useEffect(()=>{load();},[]);
- async function createGroup(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setWorking(true);setMessage("");const f=new FormData(e.currentTarget);const r=await fetch("/api/lockliel/admin/groups",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"createGroup",name:f.get("name"),leaderId:f.get("leaderId"),city:f.get("city"),region:f.get("region"),country:f.get("country")})});const d=await r.json().catch(()=>({}));setWorking(false);if(!r.ok){setMessage(d.error||"Unable to create group.");return;}setMessage("Group created.");e.currentTarget.reset();await load();}
+  function createGroup(e:React.FormEvent<HTMLFormElement>){
+    const f=new FormData(e.currentTarget);
+    return submitAdminForm(e, {
+      setWorking, setMessage, load,
+      success: "Group created.",
+      failure: "Unable to create group.",
+      send: () => fetch("/api/lockliel/admin/groups",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"createGroup",name:f.get("name"),leaderId:f.get("leaderId"),
+          city:f.get("city"),region:f.get("region"),country:f.get("country")
+        })
+      }),
+    });
+  }
  async function assign(requestId:string,profileId:string,groupId:string){if(!groupId)return;setWorking(true);const r=await fetch("/api/lockliel/admin/groups",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"addMember",requestId,profileId,groupId})});setWorking(false);if(r.ok){setMessage("Member connected to group.");await load();}}
  async function resolveTransition(requestId:string,targetGroupId=""){setWorking(true);setMessage("");const r=await fetch("/api/lockliel/admin/groups",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"resolveGroupChange",requestId,targetGroupId})});const d=await r.json().catch(()=>({}));setWorking(false);if(!r.ok){setMessage(d.error||"Unable to resolve group transition.");return;}setMessage(targetGroupId?"Member transferred to the new group.":"Current group membership ended.");setTransitionTargets(v=>({...v,[requestId]:""}));await load();}
  const personMap=useMemo(()=>Object.fromEntries((data?.people||[]).map((p:any)=>[p.profile_id,p])),[data]);

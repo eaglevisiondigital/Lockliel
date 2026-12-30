@@ -1,12 +1,52 @@
 "use client";
+import {submitAdminForm} from "./submit-admin-form.mjs";
 import {useEffect,useMemo,useState} from "react";
 import {BookOpen,DownloadCloud,FileText,Link2,PlayCircle,Plus} from "lucide-react";
 export default function ContentAdminClient(){
  const [data,setData]=useState<any>(null),[hidden,setHidden]=useState(false),[message,setMessage]=useState(""),[working,setWorking]=useState(false);
- async function load(){const r=await fetch("/api/lockliel/admin/content",{cache:"no-store"});const d=await r.json().catch(()=>({}));if(r.status===403){setHidden(true);return;}if(r.ok)setData(d);}
+  async function load(){
+    const r=await fetch("/api/lockliel/admin/content",{cache:"no-store"});
+    if(r.status===403){setHidden(true);return false;}
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d)return false;
+    setData(d);
+    return true;
+  }
  useEffect(()=>{load();},[]);
- async function addAsset(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setWorking(true);setMessage("");const f=new FormData(e.currentTarget);const r=await fetch("/api/lockliel/admin/content",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"createAsset",lessonId:f.get("lessonId"),assetType:f.get("assetType"),title:f.get("title"),provider:f.get("provider"),providerRef:f.get("providerRef"),externalUrl:f.get("externalUrl"),storagePath:f.get("storagePath"),durationSeconds:f.get("durationSeconds")})});const d=await r.json().catch(()=>({}));setWorking(false);if(!r.ok){setMessage(d.error||"Unable to add asset.");return;}setMessage("Lesson asset added.");e.currentTarget.reset();await load();}
- async function verifyDuration(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setWorking(true);setMessage("");const f=new FormData(e.currentTarget);const r=await fetch("/api/lockliel/admin/content",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"updateAssetDuration",assetId:f.get("assetId"),durationSeconds:f.get("durationSeconds")})});const d=await r.json().catch(()=>({}));setWorking(false);if(!r.ok){setMessage(d.error||"Unable to verify video duration.");return;}setMessage("Video duration verified. Playback percent will now be derived from interval evidence.");e.currentTarget.reset();await load();}
+  function addAsset(e:React.FormEvent<HTMLFormElement>){
+    const f=new FormData(e.currentTarget);
+    return submitAdminForm(e, {
+      setWorking, setMessage, load,
+      success: "Lesson asset added.",
+      failure: "Unable to add asset.",
+      send: () => fetch("/api/lockliel/admin/content",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"createAsset",
+          lessonId:f.get("lessonId"),assetType:f.get("assetType"),title:f.get("title"),
+          provider:f.get("provider"),providerRef:f.get("providerRef"),
+          externalUrl:f.get("externalUrl"),
+          storagePath:f.get("storagePath"),durationSeconds:f.get("durationSeconds")
+        })
+      }),
+    });
+  }
+  function verifyDuration(e:React.FormEvent<HTMLFormElement>){
+    const f=new FormData(e.currentTarget);
+    return submitAdminForm(e, {
+      setWorking, setMessage, load,
+      success: "Video duration verified. Playback percent will now be derived from interval evidence.",
+      failure: "Unable to verify video duration.",
+      send: () => fetch("/api/lockliel/admin/content",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"updateAssetDuration",assetId:f.get("assetId"),durationSeconds:f.get("durationSeconds")
+        })
+      }),
+    });
+  }
  async function setStatus(courseId:string,status:string){setWorking(true);const r=await fetch("/api/lockliel/admin/content",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"setCourseStatus",courseId,status})});setWorking(false);if(r.ok)await load();}
  async function importGripPdfs(){setWorking(true);setMessage("Importing the 13 existing workbook PDFs into private Lockliel storage…");const r=await fetch("/api/lockliel/admin/content",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"importGripPdfs"})});const d=await r.json().catch(()=>({}));setWorking(false);if(!r.ok&&r.status!==207){setMessage(d.error||"Unable to import workbook PDFs.");return;}setMessage((d.imported||0)+" of "+(d.total||13)+" workbook PDFs imported into private storage.");await load();}
  const lessonMap=useMemo(()=>Object.fromEntries((data?.lessons||[]).map((l:any)=>[l.id,l])),[data]);

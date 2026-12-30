@@ -1,4 +1,5 @@
 "use client";
+import {submitAdminForm} from "./submit-admin-form.mjs";
 import {useEffect,useMemo,useState} from "react";
 import {MapPin,ShieldCheck,UserCheck,UserRoundPlus} from "lucide-react";
 
@@ -19,63 +20,57 @@ export default function LeadersAdminClient(){
 
   async function load(){
     const r=await fetch("/api/lockliel/admin/leaders",{cache:"no-store"});
-    const d=await r.json().catch(()=>({}));
-    if(r.status===403){setHidden(true);return;}
-    if(r.ok)setData(d);
+    if(r.status===403){setHidden(true);return false;}
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d)return false;
+    setData(d);
+    return true;
   }
 
   useEffect(()=>{load();},[]);
 
-  async function approve(e:React.FormEvent<HTMLFormElement>){
-    e.preventDefault();
-    setWorking(true);
-    setMessage("");
+  function approve(e:React.FormEvent<HTMLFormElement>){
     const f=new FormData(e.currentTarget);
     const profileId=String(f.get("profileId")||"");
     const person=data.people.find((p:any)=>p.profile_id===profileId);
-    const r=await fetch("/api/lockliel/admin/leaders",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        action:"approveLeader",
-        profileId,
-        leaderType:f.get("leaderType"),
-        city:f.get("city")||person?.city,
-        region:f.get("region")||person?.region,
-        country:f.get("country")||person?.country,
-        capacity:f.get("capacity")
-      })
+    return submitAdminForm(e, {
+      setWorking, setMessage, load,
+      success: "Leader profile approved.",
+      failure: "Unable to approve leader.",
+      send: () => fetch("/api/lockliel/admin/leaders",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"approveLeader",
+          profileId,
+          leaderType:f.get("leaderType"),
+          city:f.get("city")||person?.city,
+          region:f.get("region")||person?.region,
+          country:f.get("country")||person?.country,
+          capacity:f.get("capacity")
+        })
+      }),
     });
-    const d=await r.json().catch(()=>({}));
-    setWorking(false);
-    if(!r.ok){setMessage(d.error||"Unable to approve leader.");return;}
-    setMessage("Leader profile approved.");
-    e.currentTarget.reset();
-    await load();
   }
 
-  async function assign(e:React.FormEvent<HTMLFormElement>){
-    e.preventDefault();
-    setWorking(true);
-    setMessage("");
+  function assign(e:React.FormEvent<HTMLFormElement>){
     const f=new FormData(e.currentTarget);
-    const r=await fetch("/api/lockliel/admin/leaders",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        action:"assignLeader",
-        memberId:f.get("memberId"),
-        leaderId:f.get("leaderId"),
-        assignmentType:f.get("assignmentType")
-      })
+    return submitAdminForm(e, {
+      setWorking, setMessage, load,
+      afterReset: () => setSelectedLeaderId(""),
+      success: "Leader assigned and private connection opened.",
+      failure: "Unable to assign leader.",
+      send: () => fetch("/api/lockliel/admin/leaders",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"assignLeader",
+          memberId:f.get("memberId"),
+          leaderId:f.get("leaderId"),
+          assignmentType:f.get("assignmentType")
+        })
+      }),
     });
-    const d=await r.json().catch(()=>({}));
-    setWorking(false);
-    if(!r.ok){setMessage(d.error||"Unable to assign leader.");return;}
-    setMessage("Leader assigned and private connection opened.");
-    setSelectedLeaderId("");
-    e.currentTarget.reset();
-    await load();
   }
 
   async function assignRequest(memberId:string,leaderId:string){

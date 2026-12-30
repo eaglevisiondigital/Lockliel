@@ -5,6 +5,14 @@
 [build.environment]
   NODE_VERSION = "22.13.0"
 
+# Exercise the exported pages and isolated handlers without provider requests.
+[context.deploy-preview]
+  command = """
+    npm run build && node --import ./tests/support/network-guard.mjs --test \\
+      tests/public-entrypoints.test.mjs tests/preview-isolation.test.mjs \\
+      tests/admin-form-*.test.mjs tests/private-stream.test.mjs tests/draft-schedule.test.mjs
+  """
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"

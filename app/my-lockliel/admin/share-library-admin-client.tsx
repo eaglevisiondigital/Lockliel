@@ -1,4 +1,5 @@
 "use client";
+import {submitAdminForm} from "./submit-admin-form.mjs";
 import {useEffect,useState} from "react";
 import {LibraryBig,Plus,Save,Star} from "lucide-react";
 
@@ -10,42 +11,41 @@ export default function ShareLibraryAdminClient(){
 
   async function load(){
     const r=await fetch("/api/lockliel/admin/share-library",{cache:"no-store"});
-    const d=await r.json().catch(()=>({}));
-    if(r.status===403){setHidden(true);return;}
-    if(r.ok)setData(d);
+    if(r.status===403){setHidden(true);return false;}
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d)return false;
+    setData(d);
+    return true;
   }
 
   useEffect(()=>{load();},[]);
 
-  async function create(e:React.FormEvent<HTMLFormElement>){
-    e.preventDefault();
-    setWorking(true);setMessage("");
+  function create(e:React.FormEvent<HTMLFormElement>){
     const f=new FormData(e.currentTarget);
-    const r=await fetch("/api/lockliel/admin/share-library",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        action:"create",
-        slug:f.get("slug"),
-        title:f.get("title"),
-        assetType:f.get("assetType"),
-        category:f.get("category"),
-        destinationPath:f.get("destinationPath"),
-        description:f.get("description"),
-        shareText:f.get("shareText"),
-        languageCode:f.get("languageCode"),
-        translationKey:f.get("translationKey"),
-        sortOrder:f.get("sortOrder"),
-        featured:f.get("featured")==="yes",
-        status:"draft"
-      })
+    return submitAdminForm(e, {
+      setWorking, setMessage, load,
+      success: "Share resource created as draft.",
+      failure: "Unable to create share resource.",
+      send: () => fetch("/api/lockliel/admin/share-library",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"create",
+          slug:f.get("slug"),
+          title:f.get("title"),
+          assetType:f.get("assetType"),
+          category:f.get("category"),
+          destinationPath:f.get("destinationPath"),
+          description:f.get("description"),
+          shareText:f.get("shareText"),
+          languageCode:f.get("languageCode"),
+          translationKey:f.get("translationKey"),
+          sortOrder:f.get("sortOrder"),
+          featured:f.get("featured")==="yes",
+          status:"draft"
+        })
+      }),
     });
-    const d=await r.json().catch(()=>({}));
-    setWorking(false);
-    if(!r.ok){setMessage(d.error||"Unable to create share resource.");return;}
-    setMessage("Share resource created as draft.");
-    e.currentTarget.reset();
-    await load();
   }
 
   if(hidden)return null;
@@ -100,7 +100,7 @@ export default function ShareLibraryAdminClient(){
   </section>;
 }
 
-function ShareAssetEditor({asset,working,setWorking,setMessage,reload}:{asset:any;working:boolean;setWorking:(v:boolean)=>void;setMessage:(v:string)=>void;reload:()=>Promise<void>}){
+function ShareAssetEditor({asset,working,setWorking,setMessage,reload}:{asset:any;working:boolean;setWorking:(v:boolean)=>void;setMessage:(v:string)=>void;reload:()=>Promise<boolean>}){
   const [form,setForm]=useState({
     title:asset.title||"",
     assetType:asset.asset_type||"",

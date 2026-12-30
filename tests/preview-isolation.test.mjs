@@ -148,6 +148,11 @@ test('actual export keeps form fields but cannot register production forms in a 
   for (const path of ['index.html', 'founders-50.html', '__founders50.html', '__faith-boost-book.html', '__heart-book-release.html']) {
     const html = await readFile('out/' + path, 'utf8');
     const forms = html.match(/<form\b[^>]*>/gi);
+    if (path === 'index.html' && process.env.CONTEXT === 'deploy-preview') {
+      assert.equal(forms, null, 'checkout preview must not submit a contact form');
+      assert.match(html, /class="checkout-walk"/);
+      continue;
+    }
     assert.ok(forms?.length, path);
     for (const form of forms) {
       if (process.env.CONTEXT === 'production') assert.match(form, /data-netlify="true"/);
